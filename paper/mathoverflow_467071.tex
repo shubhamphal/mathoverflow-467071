@@ -1,0 +1,1594 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Dimensions of Modules over Two-Term Silting Endomorphism Algebras]{Projective and Injective Dimensions of Indecomposable Modules over Endomorphism Algebras of Two-Term Silting Complexes}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 16E10, 16G20; Secondary 18G80}
+\keywords{Two-term silting complex, endomorphism algebra, global dimension, projective dimension, injective dimension, shod algebra, monomial algebra, radical-square-zero algebra}
+
+\begin{document}
+
+\begin{abstract}
+Let $K$ be a field, let $A$ be a finite-dimensional $K$-algebra of global
+dimension at most $2$, and let $B = \mathrm{End}_{\mathbf{K}^b(\mathrm{proj}\text{-}A)}(P)$
+be the endomorphism algebra of a two-term silting complex $P$ in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$. Buan and Zhou proved that
+$\mathrm{gldim}(B) \le 7$ and that this bound is sharp. On MathOverflow
+(question 467071, posed on March~14, 2024), Mare asked whether every
+finitely generated indecomposable $B$-module $X$ satisfies
+$\mathrm{idim}_B(X) \le 3$ or $\mathrm{pdim}_B(X) \le 3$, a higher analogue of
+the Happel--Reiten--Smal{\o} dichotomy for quasitilted algebras and the
+Coelho--Lanzilotta shod condition that would independently force
+$\mathrm{gldim}(B) \le 7$. We answer this question in the negative over every
+field $K$ and show that no nontrivial dichotomy holds at all: there exist a
+$66$-dimensional monomial $K$-algebra $A$ of exact global dimension $2$, an
+$18$-summand two-term silting complex $P$ in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$
+whose endomorphism algebra $B$ is $35$-dimensional, radical-square-zero, and of
+global dimension $7$, and a $4$-dimensional indecomposable $B$-module $X$ with
+$\mathrm{pdim}_B(X) = 7$ and $\mathrm{idim}_B(X) = 7$, refuting
+$\mathrm{idim}_B(X) \le m$ or $\mathrm{pdim}_B(X) \le m$ for every $m \le 6$.
+More generally, we realize every pair $(p, q) \in \{0, 1, \dots, 7\}^2$ as
+$(\mathrm{pdim}_B(X), \mathrm{idim}_B(X))$ for an indecomposable module $X$ over
+a radical-square-zero endomorphism algebra $B$ of a two-term silting complex
+over a finite-dimensional monomial $K$-algebra of exact global dimension $2$;
+combined with the Buan--Zhou upper bound, the attainable set of homological
+dimension pairs is precisely $\{0, 1, \dots, 7\}^2$. We also prove over every
+field $K$ the generalized Coelho--Lanzilotta bound (the indecomposable
+dichotomy at threshold $m$ implies $\mathrm{gldim}(B) \le 2m + 1$) and the
+complementary simple-module dichotomy for radical-square-zero algebras of
+global dimension at most $2m + 1$. All results are formally verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $K$ be a field and let $A$ be a finite-dimensional associative unital
+$K$-algebra. Denote by $\mathrm{Mod}\text{-}A$ the abelian category of left
+$A$-modules, by $\mathrm{mod}\text{-}A$ the full subcategory of finitely
+generated (equivalently, finite-dimensional) left $A$-modules, by
+$\mathrm{ind}(A)$ the class of indecomposable objects in $\mathrm{mod}\text{-}A$,
+and by $\mathbf{K}^b(\mathrm{proj}\text{-}A)$ the bounded homotopy category of
+finitely generated projective left $A$-modules, viewed as a full triangulated
+subcategory of the unbounded homotopy category $\mathbf{K}(\mathrm{Mod}\text{-}A)$.
+Following Aihara and Iyama~\cite{AI12} and Adachi, Iyama, and Reiten~\cite{AIR14},
+a cochain complex $P$ in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$ is a
+\emph{two-term silting complex} (\leandecl{IsTwoTermSilting}{9565}) if
+$P^i = 0$ for all $i \notin \{-1, 0\}$,
+$\mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P, P[i]) = 0$ for all $i > 0$,
+and the smallest thick (triangulated and retract-closed) subcategory of
+$\mathbf{K}(\mathrm{Mod}\text{-}A)$ containing $P$ contains all of
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$ (\leandecl{IsBoundedFinProj}{9550}). Write
+\[
+  B = \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)
+\]
+for its endomorphism $K$-algebra (formed in the homotopy category via the
+quotient functor \leandecl{toHomotopy}{9556}), equipped with standard composition
+multiplication $f \cdot g = f \circ g$, so left $B$-modules identify with
+covariant additive functors on the single-object category $\{P\}$.
+
+When $A$ is a connected finite-dimensional hereditary algebra
+($\mathrm{gldim}(A) \le 1$) over an algebraically closed field, Buan and
+Zhou~\cite[Thm.~0.2]{BZ16} (see also the survey~\cite{Bua19}) proved that the
+endomorphism algebras $B$ of two-term silting complexes in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$ are precisely the \emph{silted algebras},
+characterized as the tilted algebras together with the strictly shod algebras in
+the sense of Coelho and Lanzilotta~\cite{CL99}. In both cases, extending the
+homological characterization of quasitilted algebras due to Happel, Reiten, and
+Smal{\o}~\cite{HRS96}, every module $X \in \mathrm{ind}(B)$ satisfies
+\[
+  \mathrm{idim}_B(X) \le 1 \quad \text{or} \quad \mathrm{pdim}_B(X) \le 1,
+\]
+and $\mathrm{gldim}(B) \le 3$~\cite{CL99,HRS96}. Moving beyond the hereditary
+case over an arbitrary field $K$, Buan and Zhou~\cite[Thm.~0.1]{BZ18} proved that
+for any finite-dimensional $K$-algebra $A$ and any two-term silting complex $P$
+in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$, one has $\mathrm{gldim}(B) \le 3$
+when $\mathrm{gldim}(A) = 1$ and $\mathrm{gldim}(B) \le 7$ when
+$\mathrm{gldim}(A) = 2$ (hence $\mathrm{gldim}(B) \le 7$ whenever
+$\mathrm{gldim}(A) \le 2$), whereas for every integer $n > 2$ there exist a
+finite-dimensional $K$-algebra $A$ with $\mathrm{gldim}(A) = n$ and a two-term
+silting complex $P$ in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$ with
+$\mathrm{gldim}(B) = \infty$ (with $\mathrm{gldim}(B) \le 2n + 2$ holding under
+the additional hypothesis $\mathrm{pdim}_A(H^0(P)) \le 1$~\cite[Thm.~0.2]{BZ18}).
+Thus $\mathrm{gldim}(A) \le 2$ is the largest finite global-dimension bound on
+$A$ ensuring a uniform finite bound on $\mathrm{gldim}(B)$, and Buan and
+Zhou~\cite[Sec.~5.2]{BZ18} demonstrated sharpness of $\mathrm{gldim}(B) \le 7$
+by constructing an $8$-vertex monomial algebra of global dimension $2$ and a
+two-term silting complex whose endomorphism algebra is the radical-square-zero
+linearly oriented $A_8$ algebra of global dimension $7$.
+
+On March~14, 2024, Mare~\cite{Mar24} asked on MathOverflow whether the case
+$\mathrm{gldim}(A) \le 2$ admits a corresponding indecomposable homological
+dimension dichotomy at threshold $3$: if $A$ is a finite-dimensional $K$-algebra
+with $\mathrm{gldim}(A) \le 2$ and $B$ is the endomorphism algebra of a
+two-term silting complex in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$, whether every
+$X \in \mathrm{ind}(B)$ satisfies $\mathrm{idim}_B(X) \le 3$ or
+$\mathrm{pdim}_B(X) \le 3$. As Mare noted in~\cite{Mar24}, generalizing the shod
+argument of Coelho and Lanzilotta~\cite{CL99} and Happel, Reiten, and
+Smal{\o}~\cite{HRS96} shows that such a dichotomy at threshold $m = 3$ would
+force $\mathrm{gldim}(B) \le 2m + 1 = 7$, matching the sharp bound
+of~\cite[Thm.~0.1]{BZ18} exactly. Moreover, on the extremal example of Buan and
+Zhou~\cite[Sec.~5.2]{BZ18} itself, every indecomposable module is either simple
+(with $(\mathrm{pdim}_B(S(k)), \mathrm{idim}_B(S(k))) = (k, 7 - k)$ for
+$0 \le k \le 7$, hence $\min(\mathrm{pdim}_B, \mathrm{idim}_B) \le 3$) or
+projective-injective of length $2$ (with dimensions $(0, 0)$), so
+$\min(\mathrm{pdim}_B(X), \mathrm{idim}_B(X)) \le 3$ holds for all
+$X \in \mathrm{ind}(B)$; indeed, for any finite-dimensional radical-square-zero
+$K$-algebra $B$ with $\mathrm{gldim}(B) \le 7$, every simple $B$-module
+automatically satisfies $\min(\mathrm{pdim}_B(S), \mathrm{idim}_B(S)) \le 3$
+(Theorem~\ref{thm:simple} below).
+
+Despite these structural coincidences, we show that Mare's question has a strong
+negative answer over every field $K$: the projective and injective dimensions of
+a single indecomposable $B$-module can \emph{simultaneously} attain the maximum
+value $7$ permitted by $\mathrm{gldim}(B) \le 7$, so the dichotomy
+$\mathrm{idim}_B(X) \le m$ or $\mathrm{pdim}_B(X) \le m$ fails for every
+$m \le 6$. Throughout, the global dimension inequality $\mathrm{gldim}(R) \le n$
+(\leandecl{HasGlobalDimensionLE}{9545}) means that $\mathrm{pdim}_R(M) \le n$
+for every $M \in \mathrm{Mod}\text{-}R$, and $J(R)$ denotes the Jacobson radical
+of $R$.
+
+\begin{theorem}[\leandecl{exists\_sharp\_seven\_seven}{9583}]\label{thm:seven}
+For every field $K$, there exist a finite-dimensional $K$-algebra $A$, a
+two-term silting complex $P$ in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$ with
+endomorphism $K$-algebra $B = \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)$,
+and a finitely generated indecomposable left $B$-module $X$ with the following
+properties:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\dim_K A = 66$, $\mathrm{gldim}(A) \le 2$, and
+  $\mathrm{gldim}(A) \not\le 1$ \textup{(}so $\mathrm{gldim}(A) = 2$\textup{)}.
+\item $B$ is finite-dimensional over $K$ with $\dim_K B = 35$, $J(B)^2 = 0$, and
+  $\mathrm{gldim}(B) \le 7$ \textup{(}hence $\mathrm{gldim}(B) = 7$ by
+  \textup{(3))}.
+\item $\mathrm{pdim}_B(X) = 7$ and $\mathrm{idim}_B(X) = 7$ \textup{(}with
+  $\dim_K X = 4$\textup{)}; in particular, for every integer $0 \le m \le 6$,
+  neither $\mathrm{idim}_B(X) \le m$ nor $\mathrm{pdim}_B(X) \le m$ holds.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[\leandecl{not\_injective\_or\_projective\_dimension\_le\_three}{9642}]\label{cor:mo}
+Over every field $K$, there exist a finite-dimensional $K$-algebra $A$ with
+$\mathrm{gldim}(A) \le 2$, a two-term silting complex $P$ in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$, and a finitely generated indecomposable
+left module $X$ over $B = \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)$
+such that neither $\mathrm{idim}_B(X) \le 3$ nor $\mathrm{pdim}_B(X) \le 3$
+holds. This answers MathOverflow question~$467071$~\cite{Mar24} in the negative.
+\end{corollary}
+
+The construction underlying Theorem~\ref{thm:seven} attaches two copies of the
+$8$-vertex Buan--Zhou arm~\cite[Sec.~5.2]{BZ18}---one ending at a degree-$0$
+projective summand and one beginning at a degree-$-1$ projective summand---to a
+$2$-vertex, $3$-arrow monomial bridge carrying a single quadratic relation
+$d_1 d_2 = 0$ and two bridge silting summands. The bridge welds the two linear
+radical-square-zero $A_8$ arms into an $18$-vertex oriented tree $Q_{7, 7}$
+containing a central $3$-arrow zigzag
+\[
+  7 \xrightarrow{\;\beta_1\;} 8 \xleftarrow{\;\beta_2\;} 9
+  \xrightarrow{\;\beta_3\;} 10
+\]
+without introducing any path of length $2$ in $B$, any cross-extension
+$\mathrm{Hom}(P, P[i])$ ($i > 0$), or any increase in $\mathrm{gldim}(A) = 2$.
+Evaluating the $4$-dimensional indecomposable string module $X_{7, 7}$ supported
+on $\{7, 8, 9, 10\}$ decouples the projective cover from the injective hull:
+its first syzygy splits as $S(6) \oplus S(8)$ (feeding into the left arm to
+produce $\mathrm{pdim}_B(X_{7, 7}) = 7$), while its first cosyzygy splits as
+$S(9) \oplus S(11)$ (feeding into the right arm to produce
+$\mathrm{idim}_B(X_{7, 7}) = 7$). Because the opposite algebra
+$B_{7, 7}(K)^{\mathrm{op}}$ is isomorphic to $B_{7, 7}(K)$ via orientation
+reversal (or equivalently via standard $K$-linear duality
+$D = \mathrm{Hom}_K(-, K) : \mathrm{mod}\text{-}B \xrightarrow{\sim}
+(\mathrm{mod}\text{-}B^{\mathrm{op}})^{\mathrm{op}}$, which swaps projective and
+injective dimensions), the same algebra also admits a $4$-dimensional
+indecomposable right $B$-module of projective and injective dimensions $(7, 7)$.
+
+By replacing the left and right arms independently with convex full subquivers
+of the Buan--Zhou arm (for arm lengths $3, 4, 5, 6, 7$) and truncated linear
+quivers (for arm lengths $1, 2$), and combining the resulting $W$-string modules
+with boundary simple and projective-injective modules when $p = 0$ or $q = 0$,
+we realize all $64$ pairs in $\{0, 1, \dots, 7\}^2$.
+
+\begin{theorem}[\leandecl{exists\_exact\_homological\_dimensions}{9661}]\label{thm:all64}
+For every field $K$ and every pair of integers $(p, q)$ with $0 \le p \le 7$ and
+$0 \le q \le 7$, there exist a finite-dimensional $K$-algebra $A$ of exact
+global dimension $2$, a two-term silting complex $P$ in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$ whose endomorphism algebra
+$B = \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)$ is finite-dimensional
+over $K$ with $J(B)^2 = 0$ and $\mathrm{gldim}(B) \le 7$, and a finitely
+generated indecomposable left $B$-module $X$ such that $\mathrm{pdim}_B(X) = p$
+and $\mathrm{idim}_B(X) = q$.
+\end{theorem}
+
+Combining Theorem~\ref{thm:all64} with the upper bound $\mathrm{gldim}(B) \le 7$
+of Buan and Zhou~\cite[Thm.~0.1]{BZ18} yields the exact classification
+\[
+  \bigl\{(\mathrm{pdim}_B(X), \mathrm{idim}_B(X)) :
+  \mathrm{gldim}(A) \le 2,\; P \text{ two-term silting},\;
+  X \in \mathrm{ind}(B)\bigr\} = \{0, 1, \dots, 7\}^2
+\]
+over every field $K$, and the same set is attained under the strict constraint
+$\mathrm{gldim}(A) = 2$.
+
+Finally, to place Theorems~\ref{thm:seven} and~\ref{thm:all64} in their
+structural context, we prove over an arbitrary field $K$ (without assuming
+algebraic closure) both the generalized Coelho--Lanzilotta global-dimension
+bound and the simple-module dichotomy for radical-square-zero algebras.
+
+\begin{theorem}[\leandecl{global\_dimension\_le\_of\_indecomposable\_dichotomy}{9698}]\label{thm:cl}
+Let $K$ be a field, let $B$ be a finite-dimensional $K$-algebra, and let
+$m \ge 0$ be an integer. If every finitely generated indecomposable left
+$B$-module $X$ satisfies $\mathrm{idim}_B(X) \le m$ or
+$\mathrm{pdim}_B(X) \le m$, then $\mathrm{gldim}(B) \le 2m + 1$.
+\end{theorem}
+
+\begin{theorem}[\leandecl{radical\_square\_zero\_simple\_dichotomy}{9709}]\label{thm:simple}
+Let $K$ be a field, let $B$ be a finite-dimensional $K$-algebra with
+$J(B)^2 = 0$, and let $m \ge 0$ be an integer. If $\mathrm{gldim}(B) \le 2m + 1$,
+then every simple left $B$-module $S$ satisfies $\mathrm{idim}_B(S) \le m$ or
+$\mathrm{pdim}_B(S) \le m$.
+\end{theorem}
+
+Theorem~\ref{thm:simple} shows that any radical-square-zero counterexample to
+Mare's question ($m = 3$, $2m + 1 = 7$) must be a non-simple indecomposable
+module, and explains the role of the length-$4$ string module $X_{7, 7}$ in
+Theorem~\ref{thm:seven}: over a finite-dimensional split radical-square-zero
+tree algebra $B$ with $\mathrm{gldim}(B) \le 2m + 1$, a length-$1$ module is
+simple; a length-$2$ string module sits on a single arrow $u \to v$ with simple
+top $S(u)$ and simple socle $S(v)$, giving first syzygy supported on outgoing
+neighbors $w \ne v$ of $u$ and first cosyzygy supported on incoming neighbors
+$z \ne u$ of $v$, which already requires branching beyond a linear chain; and a
+length-$3$ string module has either simple top or simple socle, whereas the
+length-$4$ alternating string on $p \to p + 1 \leftarrow p + 2 \to p + 3$ gives
+both a two-summand projective cover and a two-summand injective hull, isolating
+the left and right arms cleanly even when $p = q = 7$.
+
+\subsection*{Organization of the paper}
+Section~\ref{sec:bounds} proves Theorems~\ref{thm:cl} and~\ref{thm:simple}.
+Section~\ref{sec:rsq} constructs the radical-square-zero algebra $K Q / R_Q^2$
+attached to a finite simply laced quiver, specializes to the oriented $W$-tree
+$Q_{p, q}$, and computes the global dimension of $B_{p, q}(K)$ and the exact
+projective and injective dimensions of the $4$-dimensional module $X_{p, q}$ and
+the boundary modules. Section~\ref{sec:monomial} develops finite acyclic
+disjoint-monomial algebras $A = K \Gamma / I$, their exact global dimension $2$,
+the homotopy-category criteria for two-term silting complexes and their
+endomorphism algebras, and convex full subquiver embeddings.
+Section~\ref{sec:gluing} introduces the $W$-bridge gluing $\Gamma(L, R)$,
+verifies the $8$-vertex Buan--Zhou arm, its convex slices, and the short linear
+arms, and completes the proofs of Theorems~\ref{thm:seven} and~\ref{thm:all64}
+and Corollary~\ref{cor:mo}. Section~\ref{sec:lean} summarizes the Lean~4
+formalization.
+
+\section{Global dimension bounds and the simple-module dichotomy}\label{sec:bounds}
+
+Fix a field $K$ and a finite-dimensional $K$-algebra $B$. Every left $B$-module
+$M$ is a $K$-vector space by restriction of scalars, and if $M$ is finitely
+generated over $B$ then $\dim_K M < \infty$, so $M$ is both Noetherian and
+Artinian (of finite composition length $\ell(M) \le \dim_K M$). In particular,
+$B$ itself is left Artinian and left Noetherian, its Jacobson radical $J = J(B)$
+is nilpotent (since the descending chain
+$B \supseteq J \supseteq J^2 \supseteq \cdots$ stabilizes at some
+$J^t = J^{t+1}$, and Nakayama's lemma forces $J^t = 0$), and every nonzero
+$M \in \mathrm{mod}\text{-}B$ decomposes by strong induction on $\dim_K M$ into
+a finite direct sum of modules in $\mathrm{ind}(B)$.
+
+We use the standard characterization of projective and injective dimensions via
+derived $\mathrm{Ext}$ groups in $\mathrm{Mod}\text{-}B$: for an integer
+$d \ge 0$, $\mathrm{pdim}_B(M) \le d$ holds if and only if
+$\mathrm{Ext}_B^{d+1}(M, N) = 0$ for all $N \in \mathrm{Mod}\text{-}B$ (and then
+$\mathrm{Ext}_B^k(M, N) = 0$ for all $k > d$), while $\mathrm{idim}_B(N) \le d$
+holds if and only if $\mathrm{Ext}_B^{d+1}(M, N) = 0$ for all
+$M \in \mathrm{Mod}\text{-}B$. Along any short exact sequence
+$0 \to L \to M \to N \to 0$, the long exact sequence for
+$\mathrm{Ext}_B^\bullet$ gives
+$\mathrm{pdim}_B(M) \le \max(\mathrm{pdim}_B(L), \mathrm{pdim}_B(N))$,
+dimension shifting $\mathrm{Ext}_B^{k+1}(N, Y) \cong \mathrm{Ext}_B^k(L, Y)$ for
+$k \ge 1$ when $M$ is projective, and dual dimension shifting
+$\mathrm{Ext}_B^{k+1}(X, L) \cong \mathrm{Ext}_B^k(X, N)$ for $k \ge 1$ when $M$
+is injective. Moreover, over a finite-dimensional $K$-algebra $B$, the
+$K$-linear dual $D(-) = \mathrm{Hom}_K(-, K)$ maps right $B$-modules to left
+$B$-modules; by the adjunction
+\[
+  \mathrm{Hom}_B(M, \mathrm{Hom}_K(R, K)) \cong
+  \mathrm{Hom}_K(R \otimes_B M, K)
+\]
+and exactness of $\mathrm{Hom}_K(-, K)$ over the field $K$, the coinduced left
+module $\mathrm{Hom}_K(B, K)$ is injective and finite-dimensional, and every
+$N \in \mathrm{mod}\text{-}B$ embeds into the finite-dimensional injective left
+$B$-module $\mathrm{Hom}_K(B, K)^{\dim_K N}$ via a $K$-basis of
+$\mathrm{Hom}_K(N, K)$. Likewise, every $M \in \mathrm{mod}\text{-}B$ is a
+quotient of a finite-dimensional free left $B$-module $B^r$.
+
+\begin{lemma}[cf.\ Auslander~\cite{Aus55}]\label{lem:auslander}
+Let $B$ be a finite-dimensional $K$-algebra and let $n \ge 0$ be an integer.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $\mathrm{pdim}_B(S) \le n$ for every simple left $B$-module $S$, then
+  $\mathrm{pdim}_B(M) \le n$ for every $M \in \mathrm{Mod}\text{-}B$, so
+  $\mathrm{gldim}(B) \le n$.
+\item To verify $\mathrm{Ext}_B^{n+1}(M, N) = 0$ for fixed
+  $M \in \mathrm{mod}\text{-}B$ and all $N \in \mathrm{Mod}\text{-}B$, it
+  suffices to verify $\mathrm{Ext}_B^{n+1}(M, S) = 0$ for every simple left
+  $B$-module $S$ \textup{(}and in particular for all
+  $N \in \mathrm{mod}\text{-}B$\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), induction on composition length shows that every finite-length (hence
+every finitely generated) left $B$-module $L$ satisfies
+$\mathrm{pdim}_B(L) \le n$; in particular, $\mathrm{pdim}_B(B / I) \le n$ for
+every left ideal $I \subseteq B$. By Baer's criterion applied to the $n$-th
+cosyzygy of an arbitrary $N \in \mathrm{Mod}\text{-}B$, it follows that
+$\mathrm{idim}_B(N) \le n$ for all $N \in \mathrm{Mod}\text{-}B$: choosing an
+$n$-step injective resolution
+\[
+  0 \to N \to E^0 \to E^1 \to \cdots \to E^{n-1} \to C^n \to 0,
+\]
+dimension shifting yields
+$\mathrm{Ext}_B^1(B / I, C^n) \cong \mathrm{Ext}_B^{n+1}(B / I, N) = 0$ for
+every left ideal $I \subseteq B$, so every $B$-linear map $I \to C^n$ extends
+to $B$, meaning that $C^n$ is injective. Hence $\mathrm{pdim}_B(M) \le n$ for
+every $M \in \mathrm{Mod}\text{-}B$.
+
+For~(2), resolve $M \in \mathrm{mod}\text{-}B$ by finite-dimensional free
+modules to obtain an $n$-th syzygy $\Omega^n(M) \in \mathrm{mod}\text{-}B$ with
+$\mathrm{Ext}_B^1(\Omega^n(M), N) \cong \mathrm{Ext}_B^{n+1}(M, N)$ for all $N$.
+If $\mathrm{Ext}_B^{n+1}(M, S) = 0$ for every simple $S$, then induction on
+composition length gives $\mathrm{Ext}_B^1(\Omega^n(M), F) = 0$ for all
+$F \in \mathrm{mod}\text{-}B$. Applying this to the kernel $F$ of a
+finite-dimensional free presentation $0 \to F \to B^r \to \Omega^n(M) \to 0$
+splits the sequence, so $\Omega^n(M)$ is projective and
+$\mathrm{pdim}_B(M) \le n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cl}]
+Assume that every $X \in \mathrm{ind}(B)$ satisfies $\mathrm{idim}_B(X) \le m$
+or $\mathrm{pdim}_B(X) \le m$, extending the $m = 1$ argument
+of~\cite{CL99,HRS96} to arbitrary $m \ge 0$ and arbitrary base fields $K$. By
+Lemma~\ref{lem:auslander}(1), it suffices to prove
+$\mathrm{pdim}_B(S) \le 2m + 1$ for every simple left $B$-module $S$. Choose an
+$(m + 1)$-step finitely generated projective syzygy sequence
+\[
+  0 \to \Omega^{m+1}(S) \xrightarrow{\;\iota\;} P_m \to \cdots \to P_0 \to S \to 0
+\]
+with each $P_r \in \mathrm{mod}\text{-}B$ projective, $\Omega^0(S) = S$, and
+short exact steps $0 \to \Omega^{r+1}(S) \to P_r \to \Omega^r(S) \to 0$ for
+$0 \le r \le m$. Since $\Omega^{m+1}(S) \in \mathrm{mod}\text{-}B$ has finite
+dimension over $K$, we decompose
+$\Omega^{m+1}(S) \cong \bigoplus_{i=1}^s X_i$ with each $X_i \in \mathrm{ind}(B)$
+(the case $s = 0$ being immediate).
+
+We claim that $\mathrm{pdim}_B(X_i) \le m$ for every $1 \le i \le s$. If $X_i$
+is projective, then $\mathrm{pdim}_B(X_i) = 0 \le m$. Suppose that $X_i$ is not
+projective, and consider the step
+$0 \to \Omega^{m+1}(S) \xrightarrow{\iota} P_m \to \Omega^m(S) \to 0$ together
+with the direct-summand retraction $\pi_i : \Omega^{m+1}(S) \to X_i$ and section
+$\sigma_i : X_i \to \Omega^{m+1}(S)$ satisfying
+$\pi_i \circ \sigma_i = \mathrm{id}_{X_i}$. The map $\pi_i$ cannot extend along
+$\iota$ to a $B$-linear map $\rho : P_m \to X_i$: otherwise
+$\rho \circ (\iota \circ \sigma_i) = \mathrm{id}_{X_i}$, exhibiting $X_i$ as a
+direct summand of the projective module $P_m$, a contradiction. From the exact
+sequence
+\[
+  \mathrm{Hom}_B(P_m, X_i) \xrightarrow{\;-\circ\iota\;}
+  \mathrm{Hom}_B(\Omega^{m+1}(S), X_i) \longrightarrow
+  \mathrm{Ext}_B^1(\Omega^m(S), X_i) \to 0,
+\]
+it follows that $\mathrm{Ext}_B^1(\Omega^m(S), X_i) \ne 0$. Iterated dimension
+shifting along $0 \to \Omega^{r+1}(S) \to P_r \to \Omega^r(S) \to 0$ for
+$0 \le r < m$ (vacuous when $m = 0$) yields
+\[
+  \mathrm{Ext}_B^{m+1}(S, X_i) \cong \mathrm{Ext}_B^1(\Omega^m(S), X_i) \ne 0.
+\]
+Hence $\mathrm{idim}_B(X_i) \not\le m$, and the dichotomy hypothesis applied to
+$X_i \in \mathrm{ind}(B)$ gives $\mathrm{pdim}_B(X_i) \le m$.
+
+Since this holds for every summand $X_i$, we obtain
+$\mathrm{pdim}_B(\Omega^{m+1}(S)) \le m$. Shifting back along the $m + 1$ short
+exact steps gives $\mathrm{pdim}_B(S) \le (m + 1) + m = 2m + 1$, and
+Lemma~\ref{lem:auslander}(1) concludes $\mathrm{gldim}(B) \le 2m + 1$.
+\end{proof}
+
+We next establish Theorem~\ref{thm:simple}. When $J = J(B)$ satisfies
+$J^2 = 0$, the submodule $J M$ of any left $B$-module $M$ is annihilated by $J$
+and is therefore a module over the semisimple Artinian quotient $B / J$.
+
+\begin{lemma}\label{lem:rsq-simple}
+Let $B$ be a finite-dimensional $K$-algebra with $J(B)^2 = 0$, and let $S$ be a
+simple left $B$-module.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every finitely generated left $B$-module $M$ annihilated by $J(B)$ is a
+  finite direct sum of simple left $B$-modules.
+\item For every integer $d \ge 1$, $\mathrm{pdim}_B(S) \le d$ holds if and only
+  if every simple left $B$-module $T$ with $\mathrm{Ext}_B^1(S, T) \ne 0$
+  satisfies $\mathrm{pdim}_B(T) \le d - 1$.
+\item Dually, for every integer $d \ge 1$, if $\mathrm{idim}_B(S) \ge d$, then
+  there exists a simple left $B$-module $U$ with $\mathrm{Ext}_B^1(U, S) \ne 0$
+  and $\mathrm{idim}_B(U) \ge d - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $J = J(B)$. For~(1), $M$ is a finitely generated module over the left
+Artinian ring $\bar B = B / J$, which satisfies $J(\bar B) = 0$ and is therefore
+semisimple; hence every submodule of $M$ is a direct summand, and strong
+induction on $\dim_K M$ decomposes $M$ into a finite direct sum of simple
+modules.
+
+For~(2), since $\bar B = B / J$ is semisimple, $S$ is isomorphic to
+$\bar B \bar e$ for an idempotent $\bar e \in \bar B$. Choosing a preimage
+$a \in B$ of $\bar e$ with $z = a^2 - a \in J$, we have $z^2 \in J^2 = 0$, so
+$e = a + z - 2 a z = 3 a^2 - 2 a^3 \in B$ satisfies $e^2 = e$ and lifts
+$\bar e$. Setting $P = B e \in \mathrm{mod}\text{-}B$ gives a projective module
+with $P / J P = B e / J e \cong \bar B \bar e \cong S$, hence a short exact
+sequence $0 \to J P \to P \to S \to 0$. Since $J(J P) = J^2 P = 0$, part~(1)
+decomposes $J P \cong \bigoplus_{i=1}^r T_i$ with each $T_i$ simple. For any
+simple left $B$-module $T$, the exact sequence
+\[
+  \mathrm{Hom}_B(P, T) \longrightarrow \mathrm{Hom}_B(J P, T) \longrightarrow
+  \mathrm{Ext}_B^1(S, T) \to 0
+\]
+has zero first map (every $B$-linear map $P \to T$ vanishes on $J P$ because
+$J T = 0$), so $\mathrm{Ext}_B^1(S, T) \cong \mathrm{Hom}_B(J P, T)$. By
+Schur's lemma, $\mathrm{Ext}_B^1(S, T) \ne 0$ if and only if $T \cong T_i$ for
+some $i$. Because $d \ge 1$, dimension shifting along $0 \to J P \to P \to S \to 0$
+shows that $\mathrm{pdim}_B(S) \le d$ if and only if
+$\mathrm{pdim}_B(J P) \le d - 1$, which holds if and only if
+$\mathrm{pdim}_B(T_i) \le d - 1$ for every $i$.
+
+For~(3), first note that for any simple modules $X, Y$, if
+$\mathrm{Ext}_B^1(X, Y) \ne 0$, then $Y$ is a direct summand of the semisimple
+first syzygy $J P_X$ in $0 \to J P_X \to P_X \to X \to 0$, so for every
+$r \ge 1$ and every $V \in \mathrm{Mod}\text{-}B$ the group
+$\mathrm{Ext}_B^r(Y, V)$ embeds as a direct summand of
+$\mathrm{Ext}_B^r(J P_X, V) \cong \mathrm{Ext}_B^{r+1}(X, V)$. Now assume
+$\mathrm{idim}_B(S) \ge d \ge 1$. By the injective counterpart of
+Lemma~\ref{lem:auslander}(1) (filtering finitely generated modules $B / I$ by
+simples), some simple left $B$-module $W$ satisfies $\mathrm{Ext}_B^d(W, S) \ne 0$.
+If $d = 1$, take $U = W$. If $d \ge 2$, decomposing $J P_W = \bigoplus_j T_j$ as
+in~(2) gives
+$\bigoplus_j \mathrm{Ext}_B^{d-1}(T_j, S) \cong \mathrm{Ext}_B^d(W, S) \ne 0$;
+iterating $d - 1$ times yields simple modules
+$W = U_d, U_{d-1}, \dots, U_1, U_0 = S$ with
+$\mathrm{Ext}_B^1(U_{k+1}, U_k) \ne 0$ for each $0 \le k < d$. In particular,
+$\mathrm{Ext}_B^1(U_2, U_1) \ne 0$, and applying the direct-summand observation
+with $V = U_1$ for $k = 2, \dots, d - 1$ yields
+$\mathrm{Ext}_B^{d-1}(U_d, U_1) \ne 0$. Thus $U = U_1$ satisfies
+$\mathrm{Ext}_B^1(U, S) \ne 0$ and $\mathrm{idim}_B(U) \ge d - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:simple}]
+Suppose for contradiction that $J(B)^2 = 0$ and $\mathrm{gldim}(B) \le 2m + 1$,
+yet some simple left $B$-module $S$ satisfies $\mathrm{idim}_B(S) \ge m + 1$ and
+$\mathrm{pdim}_B(S) \ge m + 1$. Repeated application of
+Lemma~\ref{lem:rsq-simple}(2) produces simple modules
+$S = T_0, T_1, \dots, T_{m+1}$ with $\mathrm{Ext}_B^1(T_k, T_{k+1}) \ne 0$ for
+$0 \le k \le m$. Iterating Lemma~\ref{lem:rsq-simple}(3) similarly gives simple
+modules $U_{m+1}, U_m, \dots, U_1, U_0 = S$ with
+$\mathrm{Ext}_B^1(U_{k+1}, U_k) \ne 0$ for $0 \le k \le m$. Concatenating the
+two chains gives $2m + 3$ simple modules $V_0, V_1, \dots, V_{2m+2}$ (with
+$V_i = U_{m+1-i}$ for $0 \le i \le m + 1$ and $V_{m+1+j} = T_j$ for
+$0 \le j \le m + 1$) such that $\mathrm{Ext}_B^1(V_i, V_{i+1}) \ne 0$ for every
+$0 \le i \le 2m + 1$. Since $\mathrm{Ext}_B^1(V_{2m+1}, V_{2m+2}) \ne 0$ and each
+$V_{i+1}$ is a direct summand of $J P_{V_i}$, backward induction from $i = 2m$
+down to $i = 0$ shows that the group $\mathrm{Ext}_B^{2m+2-i}(V_i, V_{2m+2})$
+contains $\mathrm{Ext}_B^{2m+1-i}(V_{i+1}, V_{2m+2})$ as a direct summand and is
+therefore nonzero. At $i = 0$ this yields
+$\mathrm{Ext}_B^{2m+2}(V_0, V_{2m+2}) \ne 0$, contradicting
+$\mathrm{gldim}(B) \le 2m + 1$.
+\end{proof}
+
+\section{Oriented \texorpdfstring{$W$}{W}-tree radical-square-zero algebras}\label{sec:rsq}
+
+\subsection{Radical-square-zero quiver algebras and their standard modules}\label{subsec:rsq-gen}
+Let $K$ be a field, let $n \ge 1$ be an integer, and let
+$\mathcal{E} \subseteq \{0, \dots, n - 1\}^2$ be a set of ordered pairs, viewed
+as the arrow set of a simply laced finite quiver $Q_{\mathcal{E}}$ on
+$\{0, \dots, n - 1\}$. Define the finite-dimensional $K$-algebra
+$B(K, \mathcal{E}) = K Q_{\mathcal{E}} / R_Q^2$ on the $K$-basis
+\[
+  \mathcal{B} = \{e_i : 0 \le i < n\} \cup
+  \{\beta_{i, j} : (i, j) \in \mathcal{E}\},
+\]
+of dimension $\dim_K B(K, \mathcal{E}) = n + |\mathcal{E}|$, with $K$-bilinear
+multiplication specified on basis elements by
+\[
+  e_i e_k = \delta_{i, k} e_i, \qquad
+  e_j \beta_{i, j} = \beta_{i, j} = \beta_{i, j} e_i,
+\]
+and all other products of basis elements equal to $0$ (in particular,
+$\beta_{k, l} \beta_{i, j} = 0$ for all arrows). Associativity and the two-sided
+unit $1 = \sum_{i=0}^{n-1} e_i$ follow directly, and $c \mapsto c \cdot 1$ equips
+$B(K, \mathcal{E})$ with a unital associative $K$-algebra structure of dimension
+$n + |\mathcal{E}|$.
+
+\begin{lemma}\label{lem:rsq-jac}
+Let $B = B(K, \mathcal{E})$ and
+$I = \mathrm{span}_K\{\beta_{i, j} : (i, j) \in \mathcal{E}\}$. Then $I$ is a
+two-sided ideal satisfying $I^2 = 0$, $B / I \cong K^n$ as a $K$-algebra, and
+$J(B) = I$; hence $J(B)^2 = 0$.
+\end{lemma}
+
+\begin{proof}
+Every product of two elements of $I$ vanishes, so $I^2 = 0$. For any $x \in I$
+and $b \in B$, we have $b x \in I$, hence $(b x)^2 = 0$ and
+$(1 - b x)(1 + b x) = 1$; thus $I \subseteq J(B)$. Conversely, if $a \in J(B)$
+had $e_i$-coefficient $c \ne 0$ for some $i$, then $1 - c^{-1} e_i a$ would be a
+unit with zero $e_i$-coefficient, contradicting that the $e_i$-coefficient map
+$B \to K$ is a unital ring homomorphism. Therefore $J(B) = I$ and
+$J(B)^2 = I^2 = 0$.
+\end{proof}
+
+For each vertex $i \in \{0, \dots, n - 1\}$, we use three standard
+finite-dimensional left $B$-modules:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The \emph{simple module} $S(i) = K$, on which $a \in B$ acts by
+  multiplication by its $e_i$-coefficient $a(e_i)$. It has dimension $1$ over
+  $K$ and is therefore simple. Every simple left $B$-module $M$ is isomorphic to
+  $S(i)$ for some $i$: given $x \in M \setminus \{0\}$, we have $J(B) M = 0$ (as
+  $J(B) M \subsetneq M$ by $J(B)^2 = 0$) and $\sum_i e_i x = x$, so $e_i x \ne 0$
+  for some $i$, and $c \mapsto c (e_i x)$ gives $S(i) \xrightarrow{\sim} M$.
+\item The \emph{indecomposable projective module} $P(i) = B e_i$, with $K$-basis
+  $\{e_i\} \cup \{\beta_{i, j} : (i, j) \in \mathcal{E}\}$. Since $e_i^2 = e_i$,
+  $P(i)$ is a direct summand of $B$ and hence projective. When $\mathcal{E}$ is
+  loopless, $J(B) P(i)$ has $K$-basis
+  $\{\beta_{i, j} : (i, j) \in \mathcal{E}\}$ and sits in the exact sequence
+  \[
+    0 \to \bigoplus_{j : (i, j) \in \mathcal{E}} S(j) \longrightarrow P(i)
+    \longrightarrow S(i) \to 0.
+  \]
+  Thus $S(i) \cong P(i)$ is projective when no arrow leaves $i$, while if at
+  least one arrow leaves $i$ then
+  $\mathrm{pdim}_B(S(i)) = 1 + \max_{(i, j) \in \mathcal{E}} \mathrm{pdim}_B(S(j))$.
+\item The \emph{indecomposable injective module}
+  $I(j) = \mathrm{Hom}_K(e_j B, K)$, where $e_j B$ is the projective right
+  $B$-module with $K$-basis
+  $\{e_j\} \cup \{\beta_{i, j} : (i, j) \in \mathcal{E}\}$ and
+  $(a \cdot \varphi)(r) = \varphi(r a)$ for $a \in B$, $r \in e_j B$, and
+  $\varphi \in I(j)$. Since $e_j B$ is a direct summand of $B_B$, $I(j)$ is a
+  direct summand of $\mathrm{Hom}_K(B, K)$ and hence injective. When
+  $\mathcal{E}$ is loopless, in the dual basis
+  $\{e_j^*\} \cup \{\beta_{i, j}^* : (i, j) \in \mathcal{E}\}$ one has
+  $\beta_{i, j} \cdot \beta_{i, j}^* = e_j^*$, and the socle inclusion
+  $c \mapsto c e_j^*$ fits into the exact sequence
+  \[
+    0 \to S(j) \longrightarrow I(j) \longrightarrow
+    \bigoplus_{i : (i, j) \in \mathcal{E}} S(i) \to 0.
+  \]
+  Thus $S(j) \cong I(j)$ is injective when no arrow enters $j$, while if at
+  least one arrow enters $j$ then
+  $\mathrm{idim}_B(S(j)) = 1 + \max_{(i, j) \in \mathcal{E}} \mathrm{idim}_B(S(i))$.
+\end{enumerate}
+
+\subsection{The oriented \texorpdfstring{$W$}{W}-tree \texorpdfstring{$Q_{p, q}$}{Q\_\{p, q\}} and its \texorpdfstring{$4$}{4}-dimensional module \texorpdfstring{$X_{p, q}$}{X\_\{p, q\}}}\label{subsec:wtree}
+For integers $p, q \ge 0$, define the oriented tree $Q_{p, q}$ on the
+$n = p + q + 4$ vertices $\{0, 1, \dots, p + q + 3\}$ with the $p + q + 3$
+arrows:
+\begin{itemize}[leftmargin=2em]
+\item \emph{left arm} ($p$ arrows): $k \to k - 1$ for $1 \le k \le p$;
+\item \emph{central $W$-zigzag} ($3$ arrows): $\beta_1 : p \to p + 1$,
+  $\beta_2 : p + 2 \to p + 1$, and $\beta_3 : p + 2 \to p + 3$;
+\item \emph{right arm} ($q$ arrows): $p + 3 + l \to p + 2 + l$ for
+  $1 \le l \le q$.
+\end{itemize}
+Thus $Q_{p, q}$ has the shape
+\[
+  \begin{aligned}
+    0 \leftarrow 1 \leftarrow \cdots \leftarrow p
+    &\longrightarrow p + 1 \longleftarrow p + 2 \\
+    &\longrightarrow p + 3 \leftarrow p + 4 \leftarrow \cdots \leftarrow p + q + 3.
+  \end{aligned}
+\]
+Observe that $Q_{p, q}$ has no loops and contains no two-step pair
+$(i, j), (j, l)$ with $i = l$ or $(i, l) \in Q_{p, q}$. Set
+$B_{p, q}(K) = B(K, Q_{p, q})$. Since $Q_{p, q}$ has $p + q + 4$ vertices and
+$p + q + 3$ arrows,
+\[
+  \dim_K B_{p, q}(K) = (p + q + 4) + (p + q + 3) = 2p + 2q + 7;
+\]
+in particular, $\dim_K B_{7, 7}(K) = 35$.
+
+\begin{proposition}\label{prop:wtree-simples}
+Let $p, q \ge 0$ and $B = B_{p, q}(K)$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Along the left arm, $\mathrm{pdim}_B(S(k)) = k$ for all $0 \le k \le p$,
+  and $S(p)$ is injective, so $\mathrm{idim}_B(S(p)) = 0$. Moreover, $S(p + 1)$
+  and $S(p + 3)$ are projective, while $\mathrm{pdim}_B(S(p + 2)) = 1$.
+\item Along the right arm, $\mathrm{pdim}_B(S(p + 3 + l)) = l$ and
+  $\mathrm{idim}_B(S(p + 3 + l)) = q - l$ for every $0 \le l \le q$; in
+  particular, $S(p + 3)$ is projective with $\mathrm{idim}_B(S(p + 3)) = q$.
+\item When $p \ge 1$ and $q \ge 1$, one has $\mathrm{gldim}(B) \le \max(p, q)$
+  \textup{(}and hence $\mathrm{gldim}(B) = \max(p, q)$\textup{)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+No arrow leaves $0$, so $S(0) \cong P(0)$ has $\mathrm{pdim}_B(S(0)) = 0$. For
+$1 \le k \le p - 1$, the sole outgoing arrow from $k$ is $k \to k - 1$, giving
+$0 \to S(k - 1) \to P(k) \to S(k) \to 0$. At $k = p$ (when $p \ge 1$), the
+outgoing arrows are $p \to p - 1$ and $p \to p + 1$, giving
+$0 \to S(p - 1) \oplus S(p + 1) \to P(p) \to S(p) \to 0$ with
+$S(p + 1) \cong P(p + 1)$ projective (no arrow leaves $p + 1$). At $k = 1$,
+$S(1)$ is not projective because any splitting of $P(1) \to S(1)$ would send $1$
+to an element $c e_1 + d \beta_{1, 0}$ (plus a multiple of $\beta_1$ if $p = 1$)
+annihilated by $\beta_{1, 0}$, forcing $c = 0$; induction on $k$ via dimension
+shifting therefore gives $\mathrm{pdim}_B(S(k)) = k$ for all $0 \le k \le p$.
+Since no arrow enters $p$, we have $S(p) \cong I(p)$ and
+$\mathrm{idim}_B(S(p)) = 0$. Similarly, $S(p + 3) \cong P(p + 3)$ is projective,
+$0 \to S(p + 1) \oplus S(p + 3) \to P(p + 2) \to S(p + 2) \to 0$ gives
+$\mathrm{pdim}_B(S(p + 2)) = 1$, and
+$0 \to S(p + 2 + l) \to P(p + 3 + l) \to S(p + 3 + l) \to 0$ gives
+$\mathrm{pdim}_B(S(p + 3 + l)) = l$ for $1 \le l \le q$.
+
+Dually, no arrow enters $p + q + 3$, so $S(p + q + 3) \cong I(p + q + 3)$ has
+$\mathrm{idim}_B(S(p + q + 3)) = 0$. For $1 \le l \le q - 1$, the sole incoming
+arrow at $p + 3 + l$ leaves $p + 4 + l$, giving
+$0 \to S(p + 3 + l) \to I(p + 3 + l) \to S(p + 4 + l) \to 0$, and at $l = 0$
+(when $q \ge 1$) the incoming arrows at $p + 3$ leave $p + 2$ and $p + 4$,
+giving $0 \to S(p + 3) \to I(p + 3) \to S(p + 2) \oplus S(p + 4) \to 0$ with
+$S(p + 2) \cong I(p + 2)$ injective (no arrow enters $p + 2$). At $l = q - 1$,
+$S(p + 2 + q)$ is not injective because any retraction
+$\rho : I(p + 2 + q) \to S(p + 2 + q)$ of $c \mapsto c e_{p+2+q}^*$ would
+satisfy $1 = \rho(e_{p+2+q}^*) = \rho(\beta_{p+3+q, p+2+q} \cdot
+\beta_{p+3+q, p+2+q}^*) = 0$. Backward induction on $l$ via injective dimension
+shifting gives $\mathrm{idim}_B(S(p + 3 + l)) = q - l$ for all $0 \le l \le q$.
+When $p, q \ge 1$, every simple left $B$-module is isomorphic to some $S(i)$ and
+satisfies $\mathrm{pdim}_B(S(i)) \le \max(p, q)$, so
+Lemma~\ref{lem:auslander}(1) gives $\mathrm{gldim}(B) \le \max(p, q)$.
+\end{proof}
+
+Now define the $4$-dimensional left $B_{p, q}(K)$-module $X_{p, q} = K^4$, with
+coordinates $(v_0, v_1, v_2, v_3)$ placed at vertices $(p, p + 2, p + 1, p + 3)$
+respectively, by
+\[
+  \begin{aligned}
+    a \cdot (v_0, v_1, v_2, v_3) = \bigl(&a(e_p) v_0,\; a(e_{p+2}) v_1, \\
+    &a(e_{p+1}) v_2 + a(\beta_1) v_0 + a(\beta_2) v_1,\;
+    a(e_{p+3}) v_3 + a(\beta_3) v_1\bigr)
+  \end{aligned}
+\]
+for every $a \in B_{p, q}(K)$. Using the radical-square-zero multiplication of
+$B_{p, q}(K)$, one verifies $(ab) \cdot x = a \cdot (b \cdot x)$ directly in
+each coordinate.
+
+\begin{proposition}\label{prop:wmod}
+Let $K$ be a field and let $p, q \ge 1$. Over $B = B_{p, q}(K)$, the left module
+$X = X_{p, q}$ has dimension $4$ over $K$, is indecomposable \textup{(}with
+$\mathrm{End}_B(X) \cong K$\textup{)}, and satisfies
+\[
+  \mathrm{pdim}_B(X) = p \qquad \text{and} \qquad \mathrm{idim}_B(X) = q.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\varepsilon_0, \varepsilon_1, \varepsilon_2, \varepsilon_3$ for the
+standard $K$-basis of $X = K^4$, so $e_p \varepsilon_0 = \varepsilon_0$,
+$e_{p+2} \varepsilon_1 = \varepsilon_1$,
+$e_{p+1} \varepsilon_2 = \varepsilon_2$,
+$e_{p+3} \varepsilon_3 = \varepsilon_3$,
+$\beta_1 \varepsilon_0 = \varepsilon_2$,
+$\beta_2 \varepsilon_1 = \varepsilon_2$, and
+$\beta_3 \varepsilon_1 = \varepsilon_3$. For any $f \in \mathrm{End}_B(X)$, the
+identities $f(e_r x) = e_r f(x)$ force $f(\varepsilon_s) = c_s \varepsilon_s$
+with $c_s \in K$, and applying $f$ to $\beta_1 \varepsilon_0 = \varepsilon_2$,
+$\beta_2 \varepsilon_1 = \varepsilon_2$, and
+$\beta_3 \varepsilon_1 = \varepsilon_3$ gives $c_0 = c_2$, $c_1 = c_2$, and
+$c_1 = c_3$. Thus $f = c_0\,\mathrm{id}_X$; since $X \ne 0$ and the only
+idempotents in $K$ are $0$ and $1$, $X$ is indecomposable.
+
+For the projective dimension, define $\pi : P(p) \oplus P(p + 2) \to X$ by
+$\pi(b_1, b_2) = b_1 \cdot \varepsilon_0 + b_2 \cdot \varepsilon_1$. Since
+$\pi(e_p, 0) = \varepsilon_0$, $\pi(0, e_{p+2}) = \varepsilon_1$,
+$\pi(\beta_1, 0) = \varepsilon_2$, and $\pi(0, \beta_3) = \varepsilon_3$, the
+map $\pi$ is surjective. In the $K$-bases $\{e_p, \beta_{p, p-1}, \beta_1\}$ of
+$P(p)$ and $\{e_{p+2}, \beta_2, \beta_3\}$ of $P(p + 2)$, an element
+$(b_1, b_2)$ belongs to $\ker \pi$ if and only if
+\[
+  b_1(e_p) = 0, \quad b_2(e_{p+2}) = 0, \quad
+  b_1(\beta_1) + b_2(\beta_2) = 0, \quad b_2(\beta_3) = 0.
+\]
+Hence $\iota : S(p - 1) \oplus S(p + 1) \to P(p) \oplus P(p + 2)$,
+$\iota(s, t) = (s \beta_{p, p-1} + t \beta_1, -t \beta_2)$, forms a short exact
+sequence
+\[
+  0 \to S(p - 1) \oplus S(p + 1) \xrightarrow{\;\iota\;} P(p) \oplus P(p + 2)
+  \xrightarrow{\;\pi\;} X \to 0.
+\]
+Here $P(p) \oplus P(p + 2)$ and $S(p + 1)$ are projective and
+$\mathrm{pdim}_B(S(p - 1)) = p - 1$ by Proposition~\ref{prop:wtree-simples}(1),
+so $\mathrm{pdim}_B(S(p - 1) \oplus S(p + 1)) = p - 1$. If $p \ge 2$, dimension
+shifting yields $\mathrm{pdim}_B(X) = p$. If $p = 1$, then $S(0) \oplus S(2)$ is
+projective and $\mathrm{pdim}_B(X) \le 1$; if $X$ were projective, $\pi$ would
+admit a section $\sigma : X \to P(1) \oplus P(3)$, and applying
+$\beta_{1, 0} \varepsilon_0 = 0$ to
+$\sigma(\varepsilon_0) = (\lambda e_1 + \mu \beta_{1, 0} + \nu \beta_1, b_2)$
+would force $\lambda \beta_{1, 0} = 0$, hence $\lambda = 0$, contradicting
+$(\pi \circ \sigma)(\varepsilon_0) = \varepsilon_0$. Thus
+$\mathrm{pdim}_B(X) = p$ for all $p \ge 1$.
+
+For the injective dimension, define $\eta : X \to I(p + 1) \oplus I(p + 3)$ by
+\[
+  \eta(v_0, v_1, v_2, v_3) =
+  \bigl(v_2 e_{p+1}^* + v_0 \beta_1^* + v_1 \beta_2^*,\;
+  v_3 e_{p+3}^* + v_1 \beta_3^*\bigr).
+\]
+Direct inspection shows that $\eta$ is $B$-linear and injective, and that its
+image in $I(p + 1) \oplus I(p + 3)$ (with basis
+$\{e_{p+1}^*, \beta_1^*, \beta_2^*\}$ on the first summand and
+$\{e_{p+3}^*, \beta_3^*, \beta_{p+4, p+3}^*\}$ on the second) is cut out by
+$\varphi_1(\beta_2) - \varphi_2(\beta_3) = 0$ and
+$\varphi_2(\beta_{p+4, p+3}) = 0$. Setting
+$\tau(\varphi_1, \varphi_2) = (\varphi_1(\beta_2) - \varphi_2(\beta_3),
+\varphi_2(\beta_{p+4, p+3}))$ yields a short exact sequence
+\[
+  0 \to X \xrightarrow{\;\eta\;} I(p + 1) \oplus I(p + 3)
+  \xrightarrow{\;\tau\;} S(p + 2) \oplus S(p + 4) \to 0.
+\]
+Here $I(p + 1) \oplus I(p + 3)$ and $S(p + 2) \cong I(p + 2)$ are injective and
+$\mathrm{idim}_B(S(p + 4)) = q - 1$ by Proposition~\ref{prop:wtree-simples}(2),
+so $\mathrm{idim}_B(S(p + 2) \oplus S(p + 4)) = q - 1$. If $q \ge 2$, injective
+dimension shifting gives $\mathrm{idim}_B(X) = q$. If $q = 1$, then
+$\mathrm{idim}_B(X) \le 1$; if $X$ were injective, a retraction
+$\rho : I(p + 1) \oplus I(p + 3) \to X$ of $\eta$ would satisfy
+$\varepsilon_3 = \rho(0, e_{p+3}^*) = \rho(\beta_{p+4, p+3} \cdot
+(0, \beta_{p+4, p+3}^*)) = \beta_{p+4, p+3} \cdot
+\rho(0, \beta_{p+4, p+3}^*) = 0$ (as $\beta_{p+4, p+3}$ annihilates $X$), a
+contradiction. Hence $\mathrm{idim}_B(X) = q$ for all $q \ge 1$.
+\end{proof}
+
+\begin{corollary}\label{cor:wtree-all}
+For every field $K$ and every pair of integers $p, q \ge 0$, there exist
+integers $p', q' \ge 1$ with $p' \le \max(2, p)$ and $q' \le \max(1, q)$ and a
+finite-dimensional indecomposable left $B_{p', q'}(K)$-module $X$ such that
+$\mathrm{pdim}(X) = p$ and $\mathrm{idim}(X) = q$.
+\end{corollary}
+
+\begin{proof}
+We consider four cases:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $p \ge 1$ and $q \ge 1$, set $(p', q') = (p, q)$ and take
+  $X = X_{p, q}$ from Proposition~\ref{prop:wmod}.
+\item If $p \ge 1$ and $q = 0$, set $(p', q') = (p, 1)$ and take $X = S(p)$,
+  which is simple (hence finite-dimensional and indecomposable) with
+  $\mathrm{pdim}(S(p)) = p$ and $\mathrm{idim}(S(p)) = 0$ by
+  Proposition~\ref{prop:wtree-simples}(1).
+\item If $p = 0$ and $q \ge 1$, set $(p', q') = (1, q)$ and take $X = S(4)$ (at
+  vertex $p' + 3 = 4$), which is simple with $\mathrm{pdim}(S(4)) = 0$ and
+  $\mathrm{idim}(S(4)) = q$ by Proposition~\ref{prop:wtree-simples}(2).
+\item If $p = 0$ and $q = 0$, set $(p', q') = (2, 1)$ and take $X = P(1)$ over
+  $B_{2, 1}(K)$. Because $1 \to 0$ is both the unique arrow leaving $1$ and the
+  unique arrow entering $0$, the map $P(1) \to I(0)$ sending
+  $e_1 \mapsto \beta_{1, 0}^*$ and $\beta_{1, 0} \mapsto e_0^*$ is a $B$-linear
+  isomorphism, so $P(1)$ is simultaneously projective and injective of dimension
+  $2$ with $\mathrm{End}_B(P(1)) \cong (e_1 B e_1)^{\mathrm{op}} \cong K$,
+  giving $\mathrm{pdim}(P(1)) = 0$ and $\mathrm{idim}(P(1)) = 0$.
+\end{enumerate}
+This covers all pairs $(p, q) \in \N^2$.
+\end{proof}
+
+If $e : R \xrightarrow{\sim} R'$ is any ring isomorphism, restriction of scalars
+along $e$ sends each finitely generated indecomposable left $R'$-module $X$ to a
+finitely generated indecomposable left $R$-module $Y$ with the same projective
+and injective dimensions, and preserves both $\mathrm{gldim} \le n$ and
+$J^2 = 0$.
+
+\section{Disjoint-monomial quiver algebras and two-term silting complexes}\label{sec:monomial}
+
+\subsection{Finite acyclic disjoint-monomial algebras of exact global dimension \texorpdfstring{$2$}{2}}\label{subsec:mon-gldim}
+By a \emph{disjoint-monomial specification} we mean a finite quiver
+$\Gamma = (\Gamma_0, \Gamma_1, s, t)$ equipped with a vertex rank function
+$\mathrm{rk} : \Gamma_0 \to \N$ bounded by $N \in \N$ such that
+$\mathrm{rk}(s(a)) < \mathrm{rk}(t(a))$ for every arrow $a \in \Gamma_1$,
+together with a finite family of directed paths (monomial relations)
+$\rho_r = h_r \tau_r$ ($1 \le r \le m$), each of length at least $2$ (with head
+arrow $h_r \in \Gamma_1$ and nonempty tail path $\tau_r$ from $t(h_r)$ to a
+target vertex $w_r \in \Gamma_0$), whose arrow sets are \emph{pairwise
+disjoint}: no arrow $a \in \Gamma_1$ occurs in both $\rho_r$ and $\rho_{r'}$ for
+$r \ne r'$.
+
+A directed path $p = a_1 a_2 \cdots a_l$ in $\Gamma$ (written left-to-right with
+$t(a_k) = s(a_{k+1})$, source $s(p) = s(a_1)$, and target $t(p) = t(a_l)$,
+including a length-$0$ stationary path $\varepsilon_u$ at each $u \in \Gamma_0$)
+is \emph{valid} if no relation $\rho_r$ occurs as a contiguous subword of $p$.
+Since $\mathrm{rk}(s(p)) + l \le \mathrm{rk}(t(p)) \le N$, every directed path
+has length at most $N$, so the set $\mathcal{V}(\Gamma)$ of valid paths is
+finite. For a field $K$, define the monomial $K$-algebra
+$A = A_K(\Gamma) = K \Gamma / (\rho_1, \dots, \rho_m)$ as the finite-dimensional
+$K$-vector space $K^{\mathcal{V}(\Gamma)}$ with basis
+$\{b_p : p \in \mathcal{V}(\Gamma)\}$, dimension
+$\dim_K A = |\mathcal{V}(\Gamma)|$, and multiplication
+\[
+  b_p \cdot b_q = \begin{cases}
+    b_{q p} & \text{if } t(q) = s(p) \text{ and } q p \text{ is valid}, \\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Equivalently, $(x \cdot y)(b_w) = \sum_{w = q p} x(b_p) y(b_q)$ over all splits
+of a valid path $w$ into a prefix $q$ and a suffix $p$. Associativity holds
+because validity is closed under contiguous subwords, and the unit is
+$1 = \sum_{u \in \Gamma_0} b_{\varepsilon_u}$. The two-sided ideal $I_+$ spanned
+by $\{b_p : l(p) \ge 1\}$ satisfies $I_+^{L+1} = 0$ (where
+$L = \max_{p \in \mathcal{V}(\Gamma)} l(p) \le N$) with
+$A / I_+ \cong K^{|\Gamma_0|}$, so $J(A) = I_+$.
+
+For each vertex $u \in \Gamma_0$, set
+$P_A(u) = A b_{\varepsilon_u} = \mathrm{span}_K\{b_p : s(p) = u\}$, which is a
+finitely generated projective left $A$-module (with
+$A \cong \bigoplus_{u \in \Gamma_0} P_A(u)$), and let
+$R_A(u) = \mathrm{span}_K\{b_p : s(p) = u,\; l(p) \ge 1\}$ be its radical, with
+$1$-dimensional simple quotient $S_A(u) = P_A(u) / R_A(u)$ (every simple left
+$A$-module is isomorphic to some $S_A(u)$). For every valid path
+$f \in \mathcal{V}(\Gamma)$ with $s(f) = u$ and $t(f) = v$, right multiplication
+$\rho_f : P_A(v) \to P_A(u)$, $x \mapsto x \cdot b_f$, is left $A$-linear
+(mapping $b_q$ with $s(q) = v$ to $b_{f q}$ if $f q$ is valid, and to $0$
+otherwise), satisfies
+\[
+  \rho_g \circ \rho_f = \begin{cases}
+    \rho_{g f} & \text{if } g f \text{ is valid}, \\
+    0 & \text{otherwise}
+  \end{cases}
+\]
+for $f : v \rightsquigarrow w$ and $g : u \rightsquigarrow v$, and yields via
+evaluation at $b_{\varepsilon_v}$ a $K$-linear isomorphism
+\[
+  \mathrm{Hom}_A(P_A(v), P_A(u)) \cong
+  \mathrm{span}_K\{\rho_f : f \in \mathcal{V}(\Gamma),\;
+  s(f) = u,\; t(f) = v\}.
+\]
+
+Because the relations $\rho_1, \dots, \rho_m$ have pairwise disjoint arrow sets,
+they admit no overlaps, so the minimal projective resolution of every simple
+module in the sense of Green, Happel, and Zacharia~\cite{GHZ85} terminates at
+degree $2$.
+
+\begin{proposition}\label{prop:mon-gldim}
+Let $\Gamma$ be a disjoint-monomial specification and let $A = A_K(\Gamma)$ over
+a field $K$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For every vertex $u \in \Gamma_0$, the sequence of left $A$-modules
+  \[
+    0 \to \bigoplus_{r : s(h_r) = u} P_A(w_r) \xrightarrow{\;d_2\;}
+    \bigoplus_{a : s(a) = u} P_A(t(a)) \xrightarrow{\;d_1\;} R_A(u) \to 0,
+  \]
+  where $d_1((x_a)_a) = \sum_a x_a \cdot b_a$ and the $a$-component of
+  $d_2((y_r)_r)$ is $\sum_{r : h_r = a} y_r \cdot b_{\tau_r}$, is exact.
+  Consequently, $\mathrm{pdim}_A(S_A(u)) \le 2$ for every $u \in \Gamma_0$ and
+  $\mathrm{gldim}(A) \le 2$.
+\item If $m \ge 1$ \textup{(}at least one relation is present\textup{)}, then
+  $\mathrm{gldim}(A) \not\le 1$, so $\mathrm{gldim}(A) = 2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Pairwise arrow-disjointness has two immediate consequences: (i) the head map
+$r \mapsto h_r$ is injective, and each tail $\tau_r$ is valid (it is strictly
+shorter than $\rho_r$ and shares no arrow with any $\rho_{r'}$ for $r' \ne r$);
+and (ii) for every $r$ and every $q \in \mathcal{V}(\Gamma)$ with $s(q) = w_r$,
+the concatenation $\tau_r q$ is valid, because any relation $\rho_{r'}$ inside
+$\tau_r q$ cannot lie inside $q$, so $h_{r'}$ must occur in $\tau_r$, forcing
+$r' = r$ by arrow-disjointness and
+$\mathrm{rk}(s(h_r)) \ge \mathrm{rk}(t(h_r))$ by rank monotonicity, contradicting
+$\mathrm{rk}(s(h_r)) < \mathrm{rk}(t(h_r))$.
+
+For~(1), every nonempty valid path $p$ starting at $u$ factors uniquely as
+$p = a p'$ with $s(a) = u$ and $p' \in \mathcal{V}(\Gamma)$ starting at $t(a)$,
+giving $b_p = b_{p'} \cdot b_a$, so $d_1$ is surjective. For each $r$ with
+$s(h_r) = u$ and $y_r \in P_A(w_r)$, we have
+$(y_r \cdot b_{\tau_r}) \cdot b_{h_r} = y_r \cdot (b_{\tau_r} \cdot b_{h_r}) = 0$
+since $h_r \tau_r = \rho_r$ is invalid; hence $d_1 \circ d_2 = 0$. By~(ii), for
+each $q \in \mathcal{V}(\Gamma)$ with $s(q) = w_r$, the $b_{\tau_r q}$-coefficient
+of $(d_2 y)_{h_r}$ equals $y_r(b_q)$, so $d_2$ is injective. Finally, if
+$x = (x_a)_a \in \ker d_1$, then for every $a$ with $s(a) = u$ and every
+$p \in \mathcal{V}(\Gamma)$ with $s(p) = t(a)$, we have
+$x_a(b_p) = (d_1 x)(b_{a p}) = 0$ whenever $a p$ is valid; when $a p$ is invalid,
+validity of $p$ forces $a p$ to start with a relation $\rho_r$, so $h_r = a$
+(unique by~(i)) and $p = \tau_r q$ with $s(q) = w_r$. Setting
+$y_r(b_q) = x_{h_r}(b_{\tau_r q})$ for $s(q) = w_r$ defines $y_r \in P_A(w_r)$
+with $d_2(y) = x$ by~(ii). Therefore $\mathrm{pdim}_A(R_A(u)) \le 1$, the exact
+sequence $0 \to R_A(u) \to P_A(u) \to S_A(u) \to 0$ gives
+$\mathrm{pdim}_A(S_A(u)) \le 2$, and Lemma~\ref{lem:auslander}(1) yields
+$\mathrm{gldim}(A) \le 2$.
+
+For~(2), suppose $m \ge 1$ and $\mathrm{gldim}(A) \le 1$. Fix a relation
+$\rho_{r_0}$ and put $u = s(h_{r_0})$ and $a_0 = h_{r_0}$. Then
+$\mathrm{pdim}_A(S_A(u)) \le 1$, so $R_A(u)$ is projective and $d_1$ admits an
+$A$-linear section $\sigma : R_A(u) \to \bigoplus_{s(a) = u} P_A(t(a))$. Let
+$y^{(A)}$ be the tuple concentrated in slot $a_0$ with entry
+$b_{\varepsilon_{t(a_0)}}$, and let $y^{(R)}$ be concentrated in slot $r_0$ with
+entry $b_{\varepsilon_{w_{r_0}}}$, so
+$d_2(y^{(R)}) = b_{\tau_{r_0}} \cdot y^{(A)}$. Since
+$y^{(A)} - \sigma(d_1(y^{(A)})) \in \ker d_1 = \mathrm{im}\,d_2$, write
+$d_2(z) = y^{(A)} - \sigma(d_1(y^{(A)}))$. Left multiplication by
+$b_{\tau_{r_0}}$ gives
+\[
+  d_2(b_{\tau_{r_0}} \cdot z) = d_2(y^{(R)}) - \sigma(d_1(d_2(y^{(R)})))
+  = d_2(y^{(R)}),
+\]
+and injectivity of $d_2$ forces
+$b_{\tau_{r_0}} \cdot z_{r_0} = b_{\varepsilon_{w_{r_0}}}$. Comparing the
+coefficient of $b_{\varepsilon_{w_{r_0}}}$ yields $0 = 1$ because
+$l(\tau_{r_0}) \ge 1$, a contradiction.
+\end{proof}
+
+\subsection{Indecomposable two-term complexes, silting criteria, and subquivers}\label{subsec:silting}
+Over $A = A_K(\Gamma)$, we form two-term cochain complexes as finite direct sums
+$P = \bigoplus_{k=0}^{n-1} U_k$ of three elementary types concentrated in
+cohomological degrees $-1$ and $0$:
+\begin{itemize}[leftmargin=2em]
+\item $U = \mathrm{pos}\,v = P_A(v)[0]$: $U^{-1} = 0$, $U^0 = P_A(v)$, $d = 0$;
+\item $U = \mathrm{neg}\,v = P_A(v)[1]$: $U^{-1} = P_A(v)$, $U^0 = 0$, $d = 0$;
+\item $U = \mathrm{arr}\,a = \bigl(P_A(t(a)) \xrightarrow{\rho_a} P_A(s(a))\bigr)$
+  for $a \in \Gamma_1$: $U^{-1} = P_A(t(a))$, $U^0 = P_A(s(a))$, $d^{-1} = \rho_a$.
+\end{itemize}
+Each term $P^i = \bigoplus_{k=0}^{n-1} U_k^i$ is finitely generated projective,
+and $P^i = 0$ for all $i \notin \{-1, 0\}$. A cochain map $\varphi : U \to V$
+between two such complexes is a pair $(\varphi^{-1}, \varphi^0)$ with
+$d_V^{-1} \circ \varphi^{-1} = \varphi^0 \circ d_U^{-1}$, and its class in
+$\mathbf{K}(\mathrm{Mod}\text{-}A)$ is zero if and only if there exists an
+$A$-linear map $h : U^0 \to V^{-1}$ with
+\[
+  \varphi^{-1} = h \circ d_U^{-1} \qquad \text{and} \qquad
+  \varphi^0 = d_V^{-1} \circ h.
+\]
+For every elementary complex $U$, acyclicity of $\Gamma$ gives
+$\mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(U) = K \cdot \mathrm{id}_U$:
+for $\mathrm{pos}\,v$ and $\mathrm{neg}\,v$ the unique valid path
+$v \rightsquigarrow v$ is $\varepsilon_v$, while for $\mathrm{arr}\,a$ any
+cochain endomorphism is given by scalars $(c_{-1}, c_0)$ with
+$c_{-1} \rho_a = c_0 \rho_a$ (so $c_{-1} = c_0$), and every homotopy
+$P_A(s(a)) \to P_A(t(a))$ vanishes since no valid path runs from $t(a)$ to
+$s(a)$.
+
+\begin{proposition}\label{prop:silting-crit}
+Let $A = A_K(\Gamma)$ and let $P = \bigoplus_{k=0}^{n-1} U_k$ be a finite direct
+sum of elementary two-term complexes.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(}Shift-vanishing.\textup{)} Suppose that for every pair $(k, l)$:
+  \begin{itemize}[leftmargin=1.5em]
+  \item if $(U_k, U_l) = (\mathrm{neg}\,u_1, \mathrm{pos}\,u_0)$, no valid path
+    runs from $u_0$ to $u_1$;
+  \item if $(U_k, U_l) = (\mathrm{neg}\,u_1, \mathrm{arr}\,a_l)$, every valid
+    path from $s(a_l)$ to $u_1$ begins with $a_l$;
+  \item if $(U_k, U_l) = (\mathrm{arr}\,a_k, \mathrm{pos}\,u_0)$, every valid
+    path from $u_0$ to $t(a_k)$ ends with $a_k$;
+  \item if $(U_k, U_l) = (\mathrm{arr}\,a_k, \mathrm{arr}\,a_l)$, every valid
+    path from $s(a_l)$ to $t(a_k)$ either begins with $a_l$ or ends with $a_k$.
+  \end{itemize}
+  Then $\mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P, P[i]) = 0$ for all
+  integers $i > 0$.
+\item \textup{(}Thick generation.\textup{)} Assume that for each vertex
+  $v \in \Gamma_0$, either some $U_k$ belongs to
+  $\{\mathrm{pos}\,v, \mathrm{neg}\,v\}$, or some arrow $a$ with $s(a) = v$ has
+  $U_{k_1} = \mathrm{arr}\,a$ and
+  $U_{k_2} \in \{\mathrm{pos}\,t(a), \mathrm{neg}\,t(a)\}$, or some arrow $a$
+  with $t(a) = v$ has $U_{k_1} = \mathrm{arr}\,a$ and
+  $U_{k_2} \in \{\mathrm{pos}\,s(a), \mathrm{neg}\,s(a)\}$. Then every thick
+  subcategory $\mathcal{T} \subseteq \mathbf{K}(\mathrm{Mod}\text{-}A)$
+  containing $P$ contains every complex in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$.
+\item \textup{(}Endomorphism algebra.\textup{)} Let
+  $\mathcal{E} \subseteq \{0, \dots, n - 1\}^2$ be a loopless relation with no
+  two-step pair $(i, j), (j, l)$ satisfying $i = l$ or
+  $(i, l) \in \mathcal{E}$. If
+  $\dim_K \mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(U_i, U_j) = 1$ for
+  every $(i, j) \in \mathcal{E}$ and
+  $\mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(U_i, U_j) = 0$ for every
+  $i \ne j$ with $(i, j) \notin \mathcal{E}$, then there is a $K$-algebra
+  isomorphism
+  \[
+    B(K, \mathcal{E}) \xrightarrow{\;\sim\;}
+    \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), by finite biproduct decomposition it suffices to check
+$\mathrm{Hom}_{\mathbf{K}}(U_k, U_l[i]) = 0$ for all $k, l$ and $i > 0$. For
+$i \ge 2$, the supports of $U_k$ (in $\{-1, 0\}$) and $U_l[i]$ (in
+$\{-1 - i, -i\}$) are disjoint. For $i = 1$, a cochain map
+$\varphi : U_k \to U_l[1]$ reduces to a single morphism
+$g = \varphi^{-1} : U_k^{-1} \to U_l^0$, which is null-homotopic if and only if
+$g = h_0 \circ d_{U_k}^{-1} + d_{U_l}^{-1} \circ h_1$ for some
+$h_0 : U_k^0 \to U_l^0$ and $h_1 : U_k^{-1} \to U_l^{-1}$ (absorbing the shift
+sign on the differential of $U_l[1]$). In the valid-path basis $\rho_f$, a path
+$f = a_l f'$ gives $\rho_f = \rho_{a_l} \circ \rho_{f'}$ and a path $f = f'' a_k$
+gives $\rho_f = \rho_{f''} \circ \rho_{a_k}$, so the four hypotheses supply the
+required factorization term by term, while the remaining five type pairs have
+$U_k^{-1} = 0$ or $U_l^0 = 0$.
+
+For~(2), let $\mathcal{T}$ be a thick subcategory containing $P$. Retract
+closure gives $U_k \in \mathcal{T}$ for each $k$. Since
+$(\mathrm{neg}\,v)[-1] \cong \mathrm{pos}\,v$ and $\mathrm{arr}\,a$ is
+isomorphic to the mapping cone of $\rho_a : P_A(t(a))[0] \to P_A(s(a))[0]$, we
+have a distinguished triangle
+\[
+  P_A(t(a))[0] \xrightarrow{\;\rho_a\;} P_A(s(a))[0] \longrightarrow
+  \mathrm{arr}\,a \longrightarrow P_A(t(a))[1].
+\]
+Shift closure and two-out-of-three closure in distinguished triangles place
+$P_A(v)[0] \in \mathcal{T}$ for every $v \in \Gamma_0$. Finite direct-sum
+closure gives $A[0] \cong \bigoplus_{v \in \Gamma_0} P_A(v)[0] \in \mathcal{T}$
+and $A^r[0] \in \mathcal{T}$ for all $r \ge 0$, whence retract closure puts
+$Q[0] \in \mathcal{T}$ for every finitely generated projective left $A$-module
+$Q$. If $C \in \mathbf{K}^b(\mathrm{proj}\text{-}A)$ is supported in $[a, b]$,
+induction on $b - a$ puts $C \in \mathcal{T}$ via the brutal truncation
+$\tau_{< b} C$ (supported in $[a, b - 1]$), as $C$ fits into a distinguished
+triangle built from $C^b[-b]$ and $\tau_{< b} C$ via $d^{b-1} : C^{b-1} \to C^b$.
+
+For~(3), pick a nonzero generator $g_{i, j} : U_i \to U_j$ in
+$\mathbf{K}(\mathrm{Mod}\text{-}A)$ for each $(i, j) \in \mathcal{E}$, and let
+$\iota_k : U_k \to P$ and $\pi_k : P \to U_k$ be the biproduct inclusions and
+projections ($\pi_l \circ \iota_k = \delta_{k, l}\,\mathrm{id}_{U_k}$ and
+$\sum_k \iota_k \circ \pi_k = \mathrm{id}_P$). Send
+$e_i \mapsto \iota_i \circ \pi_i$ and
+$\beta_{i, j} \mapsto \iota_j \circ g_{i, j} \circ \pi_i$. Since
+$\dim_K \mathrm{Hom}_{\mathbf{K}}(U_i, U_j)$ equals $1$ when $i = j$ or
+$(i, j) \in \mathcal{E}$ and $0$ otherwise, this $K$-linear map is bijective.
+For $(i, j), (j, l) \in \mathcal{E}$, we have $i \ne l$ and
+$(i, l) \notin \mathcal{E}$, so
+$g_{j, l} \circ g_{i, j} \in \mathrm{Hom}_{\mathbf{K}}(U_i, U_l) = 0$. Under
+$f \cdot h = f \circ h$, one checks
+$e_j \cdot \beta_{i, j} = \beta_{i, j} = \beta_{i, j} \cdot e_i$ and vanishing of
+all other basis products, matching Section~\ref{subsec:rsq-gen}.
+\end{proof}
+
+\begin{lemma}[Convex full subquiver transfer]\label{lem:subquiv}
+Let $\Gamma'$ and $\Gamma$ be disjoint-monomial specifications equipped with
+injective maps $f_0 : \Gamma'_0 \hookrightarrow \Gamma_0$ and
+$f_1 : \Gamma'_1 \hookrightarrow \Gamma_1$ intertwining $s$ and $t$ such that
+\textup{(i)} an arrow word $l$ in $\Gamma'$ is valid in $\Gamma'$ if and only if
+$f_1(l)$ is valid in $\Gamma$, and \textup{(ii)} every valid path in $\Gamma$
+from $f_0(u)$ to $f_0(v)$ is the image of a valid path in $\Gamma'$ from $u$ to
+$v$. Let $f_*$ denote the induced map on elementary two-term complexes. Then for
+all elementary complexes $U, V$ over $\Gamma'$ and every field $K$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item The pairwise shift-vanishing condition of
+  Proposition~\ref{prop:silting-crit}\textup{(1)} holds for $(U, V)$ over
+  $\Gamma'$ if and only if it holds for $(f_* U, f_* V)$ over $\Gamma$.
+\item The induced $K$-linear map
+  \[
+    \mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A_K(\Gamma'))}(U, V)
+    \longrightarrow
+    \mathrm{Hom}_{\mathbf{K}(\mathrm{Mod}\text{-}A_K(\Gamma))}(f_* U, f_* V)
+  \]
+  is an isomorphism.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By~(i) and~(ii), the assignment $\rho_q \mapsto \rho_{f_1(q)}$ induces
+$K$-linear bijections
+\[
+  \mathrm{Hom}_{A_K(\Gamma')}(P(v), P(u)) \xrightarrow{\;\sim\;}
+  \mathrm{Hom}_{A_K(\Gamma)}(P(f_0(v)), P(f_0(u)))
+\]
+for all $u, v \in \Gamma'_0$ compatible with composition and sending $\rho_a$ to
+$\rho_{f_1(a)}$. Hence both the cochain-map spaces and the homotopy spaces with
+their coboundary maps match bijectively, proving~(2), while lifting and pushing
+forward valid paths and their initial or final arrows gives~(1).
+\end{proof}
+
+\section{\texorpdfstring{$W$}{W}-bridge gluing, Buan--Zhou arms, and proofs of the main results}\label{sec:gluing}
+
+\subsection{Left arms, right arms, and the general \texorpdfstring{$W$}{W}-bridge gluing}\label{subsec:bridge}
+For an integer $m \ge 1$, an \emph{arm core} of length $m$ is a
+disjoint-monomial specification $\Gamma$ together with elementary two-term
+complexes $U_0, U_1, \dots, U_m$ satisfying
+Proposition~\ref{prop:silting-crit}(1) and~(2) such that, over every field $K$,
+$\dim_K \mathrm{Hom}_{\mathbf{K}}(U_i, U_j) = 1$ whenever $i = j + 1$ and
+$\mathrm{Hom}_{\mathbf{K}}(U_i, U_j) = 0$ for all other $i \ne j$.
+\begin{itemize}[leftmargin=2em]
+\item A \emph{left arm} $L = (\Gamma_L, U_0, \dots, U_p, v_+)$ of length
+  $p \ge 1$ is an arm core with a vertex $v_+ \in (\Gamma_L)_0$ such that
+  $U_p = \mathrm{pos}\,v_+$ and, for every $0 \le i < p$, if
+  $U_i = \mathrm{pos}\,v$ then no valid path runs from $v_+$ to $v$, while if
+  $U_i = \mathrm{arr}\,a$ then every valid path $q$ from $v_+$ to $s(a)$ extends
+  to a valid path $q a$ in $\Gamma_L$. Both conditions hold automatically when
+  $v_+$ has maximal rank in $\Gamma_L$ and $U_i \ne \mathrm{pos}\,v_+$ for
+  $i < p$.
+\item A \emph{right arm} $R = (\Gamma_R, W_0, \dots, W_q, v_-)$ of length
+  $q \ge 1$ is an arm core with a vertex $v_- \in (\Gamma_R)_0$ such that
+  $W_0 = \mathrm{neg}\,v_-$ and, for every $1 \le j \le q$, if
+  $W_j = \mathrm{neg}\,v$ then no valid path runs from $v$ to $v_-$, while if
+  $W_j = \mathrm{arr}\,a$ then every valid path $r$ from $t(a)$ to $v_-$ extends
+  to a valid path $a r$ in $\Gamma_R$. Both conditions hold automatically when
+  $v_-$ has minimal rank in $\Gamma_R$ and $W_j \ne \mathrm{neg}\,v_-$ for
+  $j > 0$.
+\end{itemize}
+
+Given a left arm $L$ of length $p \ge 1$ and a right arm $R$ of length
+$q \ge 1$, define the \emph{glued specification} $\Gamma(L, R)$ on the disjoint
+union of $\Gamma_L$, $\Gamma_R$, and two bridge vertices $b_1, b_2$, with three
+new bridge arrows
+\[
+  d_1 : v_+ \to b_1, \qquad d_2 : b_1 \to b_2, \qquad d_3 : v_- \to b_2,
+\]
+and the single new bridge relation $\rho_0 = d_1 d_2$ in addition to the
+embedded relations of $\Gamma_L$ and $\Gamma_R$. Setting
+$\mathrm{rk}(b_1) = N_L + 1$ and $\mathrm{rk}(b_2) = \max(N_L, N_R) + 2$
+preserves strict rank increase on every arrow, and pairwise arrow-disjointness
+of relations holds because $\{d_1, d_2\}$, $(\Gamma_L)_1$, and $(\Gamma_R)_1$
+are disjoint ($d_3$ enters no relation). Because $\rho_0 = d_1 d_2$ is always
+present, Proposition~\ref{prop:mon-gldim} implies that
+$A = A_K(\Gamma(L, R))$ has exact global dimension $2$ for every $L$ and $R$.
+
+\begin{lemma}[Five-part valid-path decomposition]\label{lem:five-part}
+The set $\mathcal{V}(\Gamma(L, R))$ of valid paths of $\Gamma(L, R)$ partitions
+into five disjoint classes:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item valid paths of $\Gamma_L$;
+\item valid paths of $\Gamma_R$;
+\item paths $q d_1$ with $q \in \mathcal{V}(\Gamma_L)$ and $t(q) = v_+$;
+\item paths $r d_3$ with $r \in \mathcal{V}(\Gamma_R)$ and $t(r) = v_-$;
+\item the three bridge paths $\varepsilon_{b_1}$, $\varepsilon_{b_2}$, and $d_2$.
+\end{enumerate}
+In particular, both inclusions $\Gamma_L \hookrightarrow \Gamma(L, R)$ and
+$\Gamma_R \hookrightarrow \Gamma(L, R)$ satisfy Lemma~\ref{lem:subquiv}, no
+valid path connects $\Gamma_L$ with $\Gamma_R$ or $\Gamma_L$ with $b_2$, and
+\[
+  \begin{aligned}
+    \dim_K A_K(\Gamma(L, R))
+    &= |\mathcal{V}(\Gamma_L)| + |\mathcal{V}(\Gamma_R)| + 3 \\
+    &\quad + |\{q \in \mathcal{V}(\Gamma_L) : t(q) = v_+\}|
+    + |\{r \in \mathcal{V}(\Gamma_R) : t(r) = v_-\}|.
+  \end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+Neither $d_1$ nor $d_3$ is the final arrow of any relation in $\Gamma(L, R)$
+(since $\rho_0 = d_1 d_2$ ends with $d_2$, while arm relations use only arm
+arrows), so every $q d_1$ as in~(3) and every $r d_3$ as in~(4) is valid.
+Conversely, no arrow leaves $b_2$; the only arrow leaving $b_1$ is $d_2 : b_1 \to b_2$,
+which cannot follow $d_1$ because $d_1 d_2 = \rho_0$; the only arrow leaving
+$\Gamma_L$ is $d_1 : v_+ \to b_1$; and the only arrow leaving $\Gamma_R$ is
+$d_3 : v_- \to b_2$. Induction on path length places every valid path in a
+unique class among~(1)--(5).
+\end{proof}
+
+Define the $(p + q + 4)$-tuple of elementary two-term complexes
+$\widetilde U_0, \dots, \widetilde U_{p+q+3}$ over $\Gamma(L, R)$ by
+\[
+  \widetilde U_k = \begin{cases}
+    U_k & \text{if } 0 \le k \le p, \\
+    \mathrm{arr}\,d_1 = \bigl(P_A(b_1) \xrightarrow{\rho_{d_1}} P_A(v_+)\bigr)
+      & \text{if } k = p + 1, \\
+    \mathrm{neg}\,b_2 = P_A(b_2)[1] & \text{if } k = p + 2, \\
+    W_{k - (p + 3)} & \text{if } p + 3 \le k \le p + q + 3,
+  \end{cases}
+\]
+and set $P(L, R) = \bigoplus_{k=0}^{p+q+3} \widetilde U_k$, noting that
+$\widetilde U_p = \mathrm{pos}\,v_+$ and
+$\widetilde U_{p+3} = \mathrm{neg}\,v_-$.
+
+\begin{theorem}[$W$-bridge gluing]\label{thm:glue}
+For every field $K$, every left arm $L$ of length $p \ge 1$, and every right arm
+$R$ of length $q \ge 1$, the complex $P = P(L, R)$ is a two-term silting complex
+in $\mathbf{K}^b(\mathrm{proj}\text{-}A)$ over $A = A_K(\Gamma(L, R))$
+\textup{(}with $\mathrm{gldim}(A) = 2$\textup{)}, and there is a $K$-algebra
+isomorphism
+\[
+  B_{p, q}(K) \xrightarrow{\;\sim\;}
+  \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P).
+\]
+\end{theorem}
+
+\begin{proof}
+We verify parts~(1), (2), and~(3) of Proposition~\ref{prop:silting-crit}.
+
+\emph{Shift-vanishing.} By Lemma~\ref{lem:subquiv}(1) and the absence of valid
+paths between $\Gamma_L$ and $\Gamma_R$, between $\Gamma_L$ and $b_2$, and from
+$\Gamma_R$ to $b_1$ (Lemma~\ref{lem:five-part}), every pair
+$(\widetilde U_i, \widetilde U_j)$ inside $\Gamma_L$, inside $\Gamma_R$, or
+between $\Gamma_L$ and $\Gamma_R$ satisfies
+Proposition~\ref{prop:silting-crit}(1). Pairs with $j = p + 2$
+($\mathrm{neg}\,b_2$) have $\widetilde U_{p+2}^0 = 0$. For $i = p + 1$
+($\mathrm{arr}\,d_1$, $t(d_1) = b_1$) and $j \le p + 1$, every valid path from
+$\Gamma_L$ to $b_1$ has the form $q d_1$ by Lemma~\ref{lem:five-part}(3) and
+thus ends with $d_1$. For $i \le p$ and $j = p + 1$ ($s(d_1) = v_+$), the
+condition on $(\widetilde U_i, \mathrm{arr}\,d_1)$ follows from the condition on
+$(U_i, U_p) = (U_i, \mathrm{pos}\,v_+)$ in $L$. For $i = p + 2$
+($\mathrm{neg}\,b_2$) and $j \ge p + 3$, every valid path from
+$v \in (\Gamma_R)_0$ to $b_2$ has the form $r d_3$ with
+$r : v \rightsquigarrow v_-$ by Lemma~\ref{lem:five-part}(4): if
+$W_{j-(p+3)} = \mathrm{pos}\,v$, no such $r$ exists by the condition on
+$(W_0, W_{j-(p+3)}) = (\mathrm{neg}\,v_-, \mathrm{pos}\,v)$ in $R$; if
+$W_{j-(p+3)} = \mathrm{arr}\,a$, the condition on $(W_0, \mathrm{arr}\,a)$ forces
+$r$ (and hence $r d_3$) to begin with $a$. Therefore
+$\mathrm{Hom}_{\mathbf{K}}(P, P[k]) = 0$ for all $k > 0$.
+
+\emph{Thick generation.} The hypotheses on $L$ and $R$ cover all vertices of
+$\Gamma_L$ and $\Gamma_R$, the summand $\widetilde U_{p+2} = \mathrm{neg}\,b_2$
+covers $b_2$, and $\widetilde U_{p+1} = \mathrm{arr}\,d_1$ together with
+$\widetilde U_p = \mathrm{pos}\,v_+ = \mathrm{pos}\,s(d_1)$ covers
+$b_1 = t(d_1)$. Hence Proposition~\ref{prop:silting-crit}(2) applies.
+
+\emph{Endomorphism algebra.} We match
+$\mathrm{Hom}_{\mathbf{K}}(\widetilde U_i, \widetilde U_j)$ for $i \ne j$ with
+the arrows of $Q_{p, q}$ (Section~\ref{subsec:wtree}). Within $0 \le i, j \le p$
+and within $p + 3 \le i, j \le p + q + 3$, Lemma~\ref{lem:subquiv}(2) transfers
+the $1$-dimensional spaces at $i = j + 1$ (the $p$ left-arm and $q$ right-arm
+arrows of $Q_{p, q}$) and $0$ for all other $i \ne j$. Between $\Gamma_L$ and
+$\Gamma_R$, between $\Gamma_L$ and $p + 2$, and between $p + 1$ and
+$\{p + 3, \dots, p + q + 3\}$, Lemma~\ref{lem:five-part} gives no valid paths in
+either degree, so all morphisms vanish; likewise
+$\mathrm{Hom}_{\mathbf{K}}(\widetilde U_i, \widetilde U_{p+2}) = 0$ for all
+$i \ne p + 2$ since $\varepsilon_{b_2}$ is the sole valid path leaving $b_2$.
+
+For the three central $W$-zigzag arrows of $Q_{p, q}$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $(p, p + 1)$: cochain maps $\mathrm{pos}\,v_+ \to \mathrm{arr}\,d_1$ have
+  the form $(0, c\,\mathrm{id}_{P_A(v_+)})$ ($c \in K$) with zero homotopy space
+  (no path $b_1 \rightsquigarrow v_+$), so
+  $\dim_K \mathrm{Hom}_{\mathbf{K}}(\widetilde U_p, \widetilde U_{p+1}) = 1$.
+\item $(p + 2, p + 1)$: the unique valid path $b_1 \rightsquigarrow b_2$ is
+  $d_2$, and $\rho_{d_1} \circ \rho_{d_2} = 0$ since $d_1 d_2 = \rho_0$, so the
+  cochain maps $\mathrm{neg}\,b_2 \to \mathrm{arr}\,d_1$ are $(c \rho_{d_2}, 0)$
+  with zero homotopy (as $\widetilde U_{p+2}^0 = 0$), giving
+  $\dim_K \mathrm{Hom}_{\mathbf{K}}(\widetilde U_{p+2}, \widetilde U_{p+1}) = 1$.
+\item $(p + 2, p + 3)$: by Lemma~\ref{lem:five-part}(4) and acyclicity of
+  $\Gamma_R$, the unique valid path $v_- \rightsquigarrow b_2$ is $d_3$, so all
+  cochain maps $\mathrm{neg}\,b_2 \to \mathrm{neg}\,v_-$ have the form
+  $(c \rho_{d_3}, 0)$ with zero homotopy, giving
+  $\dim_K \mathrm{Hom}_{\mathbf{K}}(\widetilde U_{p+2}, \widetilde U_{p+3}) = 1$.
+\end{enumerate}
+
+Three vanishing families remain:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em,resume]
+\item $(i, p + 1)$ with $0 \le i < p$: any cochain map
+  $\varphi : \widetilde U_i \to \mathrm{arr}\,d_1$ has $\varphi^{-1} = 0$ (no
+  path from $b_1$ into $\Gamma_L$). If $U_i = \mathrm{neg}\,v$, then
+  $\varphi^0 = 0$; if $U_i = \mathrm{pos}\,v$, the left-arm hypothesis excludes
+  valid paths $v_+ \rightsquigarrow v$, so $\varphi^0 = 0$; if
+  $U_i = \mathrm{arr}\,a$, writing
+  $\varphi^0 = \sum_{q : v_+ \rightsquigarrow s(a)} c_q \rho_q$ yields
+  $0 = \varphi^0 \circ \rho_a = \sum_q c_q \rho_{q a}$ since every $q a$ is valid
+  by the left-arm hypothesis, forcing every $c_q = 0$.
+\item $(p + 1, j)$ with $0 \le j \le p$: for each $u \in (\Gamma_L)_0$,
+  Lemma~\ref{lem:five-part}(3) shows that precomposition with $\rho_{d_1}$ gives
+  a bijection $\mathrm{Hom}_A(P_A(v_+), P_A(u)) \xrightarrow{\sim}
+  \mathrm{Hom}_A(P_A(b_1), P_A(u))$, $\rho_q \mapsto \rho_{q d_1}$. Hence for any
+  cochain map $\varphi : \mathrm{arr}\,d_1 \to \widetilde U_j$: if
+  $U_j = \mathrm{pos}\,u$, then $\varphi^0 \circ \rho_{d_1} = 0$ implies
+  $\varphi^0 = 0$; if $U_j = \mathrm{neg}\,u$, writing
+  $\varphi^{-1} = \eta \circ \rho_{d_1}$ makes $\eta$ a null-homotopy; if
+  $U_j = \mathrm{arr}\,a$, writing $\varphi^{-1} = \eta \circ \rho_{d_1}$ gives
+  $(\varphi^0 - \rho_a \circ \eta) \circ \rho_{d_1} = 0$, whence
+  $\varphi^0 = \rho_a \circ \eta$, so $\eta$ is again a null-homotopy.
+\item $(p + 2, j)$ with $p + 3 < j \le p + q + 3$: put $j' = j - (p + 3) \ge 1$.
+  Any cochain map $\varphi : \mathrm{neg}\,b_2 \to \widetilde U_j$ has
+  $\varphi^0 = 0$. If $W_{j'} = \mathrm{pos}\,v$, then $\varphi^{-1} = 0$; if
+  $W_{j'} = \mathrm{neg}\,v$, any valid path $v \rightsquigarrow b_2$ has the
+  form $r d_3$ with $r : v \rightsquigarrow v_-$, excluded by the right-arm
+  hypothesis; if $W_{j'} = \mathrm{arr}\,a$, writing
+  $\varphi^{-1} = \sum_{r : t(a) \rightsquigarrow v_-} c_r \rho_{r d_3}$ yields
+  $0 = \rho_a \circ \varphi^{-1} = \sum_r c_r \rho_{a r d_3}$ because each $a r$
+  is valid in $\Gamma_R$ and hence each $a r d_3$ is valid in $\Gamma(L, R)$ by
+  Lemma~\ref{lem:five-part}(4), forcing every $c_r = 0$.
+\end{enumerate}
+Proposition~\ref{prop:silting-crit}(3) therefore yields a $K$-algebra
+isomorphism
+$B_{p, q}(K) \xrightarrow{\sim} \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)$.
+\end{proof}
+
+\subsection{The \texorpdfstring{$8$}{8}-vertex Buan--Zhou arm and the remaining arm lengths}\label{subsec:arms}
+Following Buan and Zhou~\cite[Sec.~5.2]{BZ18}, define the disjoint-monomial
+specification $\Gamma_{\mathrm{BZ}}$ on the $8$ vertices $\{0, 1, \dots, 7\}$
+(with $\mathrm{rk}(v) = v$ and $N = 7$), the $8$ arrows
+\[
+  \begin{gathered}
+    a_0 : 0 \to 1,\quad a_1 : 1 \to 2,\quad a_2 : 2 \to 3,\quad
+    a_3, a_4 : 3 \rightrightarrows 4, \\
+    a_5 : 4 \to 5,\quad a_6 : 5 \to 6,\quad a_7 : 6 \to 7
+  \end{gathered}
+\]
+(with Kronecker double arrow $a_3, a_4$ from $3$ to $4$), and the $3$ monomial
+relations
+\[
+  \rho_1 = a_0 a_1, \qquad \rho_2 = a_2 a_3 a_5, \qquad \rho_3 = a_6 a_7,
+\]
+whose arrow sets $\{a_0, a_1\}$, $\{a_2, a_3, a_5\}$, and $\{a_6, a_7\}$ are
+pairwise disjoint ($a_4$ belongs to no relation). Direct enumeration by source
+vertex shows that $|\mathcal{V}(\Gamma_{\mathrm{BZ}})| = 30$:
+\begin{itemize}[leftmargin=2em]
+\item from $0$ ($2$ paths): $\varepsilon_0$, $a_0$;
+\item from $1$ ($7$ paths): $\varepsilon_1$, $a_1$, $a_1 a_2$, $a_1 a_2 a_3$,
+  $a_1 a_2 a_4$, $a_1 a_2 a_4 a_5$, $a_1 a_2 a_4 a_5 a_6$;
+\item from $2$ ($6$ paths): $\varepsilon_2$, $a_2$, $a_2 a_3$, $a_2 a_4$,
+  $a_2 a_4 a_5$, $a_2 a_4 a_5 a_6$;
+\item from $3$ ($7$ paths): $\varepsilon_3$, $a_3$, $a_3 a_5$, $a_3 a_5 a_6$,
+  $a_4$, $a_4 a_5$, $a_4 a_5 a_6$;
+\item from $4$ ($3$ paths): $\varepsilon_4$, $a_5$, $a_5 a_6$;
+\item from $5$ ($2$ paths): $\varepsilon_5$, $a_6$;
+\item from $6$ ($2$ paths): $\varepsilon_6$, $a_7$;
+\item from $7$ ($1$ path): $\varepsilon_7$.
+\end{itemize}
+In particular, exactly $2$ valid paths end at $7$ ($\varepsilon_7$ and $a_7$, as
+$a_6 a_7 = 0$) and exactly $1$ valid path ends at $0$ ($\varepsilon_0$). Define
+the $8$ elementary two-term complexes over $\Gamma_{\mathrm{BZ}}$:
+\[
+  \begin{gathered}
+    U_0 = \mathrm{neg}\,0,\quad U_1 = \mathrm{neg}\,1,\quad
+    U_2 = \mathrm{neg}\,3,\quad U_3 = \mathrm{arr}\,a_2, \\
+    U_4 = \mathrm{arr}\,a_5,\quad U_5 = \mathrm{pos}\,4,\quad
+    U_6 = \mathrm{pos}\,6,\quad U_7 = \mathrm{pos}\,7.
+  \end{gathered}
+\]
+
+\begin{proposition}[cf.\ Buan and Zhou~\cite{BZ18}]\label{prop:bz-arm}
+The tuple $(\Gamma_{\mathrm{BZ}}, U_0, \dots, U_7)$ is an arm core of length $7$.
+It yields both a left arm $L_7$ with $v_+ = 7$ and a right arm $R_7$ with
+$v_- = 0$.
+\end{proposition}
+
+\begin{proof}
+In the list of $30$ valid paths, every nonempty valid path ending at $3$ ends
+with $a_2$, every nonempty valid path ending at $5$ ends with $a_5$, every
+nonempty valid path starting at $2$ begins with $a_2$, and every nonempty valid
+path starting at $4$ begins with $a_5$. Proposition~\ref{prop:silting-crit}(1)
+follows for all $64$ pairs $(U_i, U_j)$, all remaining non-automatic pairs
+having target rank strictly below source rank. Thick generation
+(Proposition~\ref{prop:silting-crit}(2)) holds since $0, 1, 3$ appear in
+$U_0, U_1, U_2$; $4, 6, 7$ appear in $U_5, U_6, U_7$; $2 = s(a_2)$ is generated
+by $U_3 = \mathrm{arr}\,a_2$ and $U_2 = \mathrm{neg}\,3$; and $5 = t(a_5)$ is
+generated by $U_4 = \mathrm{arr}\,a_5$ and $U_5 = \mathrm{pos}\,4$.
+
+For $\mathrm{Hom}_{\mathbf{K}}(U_i, U_j)$ ($i \ne j$) over any field $K$, first
+examine the $7$ adjacent pairs $i = j + 1$:
+\begin{itemize}[leftmargin=2em]
+\item For $(1, 0)$, $(2, 1)$, $(3, 2)$, $(5, 4)$, $(6, 5)$, and $(7, 6)$, the
+  nonzero degree has a unique valid path---respectively $a_0$, $a_1 a_2$,
+  $\varepsilon_3$, $\varepsilon_4$, $a_5 a_6$, and $a_7$---and the homotopy space
+  vanishes, giving dimension $1$.
+\item For $(4, 3)$, a cochain map $\varphi : U_4 \to U_3$ has the form
+  \[
+    \varphi^{-1} = \alpha_1 \rho_{a_3 a_5} + \alpha_2 \rho_{a_4 a_5}, \qquad
+    \varphi^0 = \gamma_1 \rho_{a_2 a_3} + \gamma_2 \rho_{a_2 a_4}
+  \]
+  with $\alpha_1, \alpha_2, \gamma_1, \gamma_2 \in K$. Because
+  $a_2 a_3 a_5 = \rho_2$ is zero whereas $a_2 a_4 a_5$ is valid, the condition
+  $\rho_{a_2} \circ \varphi^{-1} = \varphi^0 \circ \rho_{a_5}$ reduces to
+  $\alpha_2 = \gamma_2$ (dimension $3$). Homotopies
+  $h = \lambda_1 \rho_{a_3} + \lambda_2 \rho_{a_4} : P_A(4) \to P_A(3)$ span the
+  $2$-dimensional coboundary subspace
+  $(\lambda_1 \rho_{a_3 a_5} + \lambda_2 \rho_{a_4 a_5},
+  \lambda_1 \rho_{a_2 a_3} + \lambda_2 \rho_{a_2 a_4})$, since all four of
+  $a_3 a_5$, $a_4 a_5$, $a_2 a_3$, and $a_2 a_4$ are valid. Hence
+  $g = (\rho_{a_3 a_5}, 0)$ is not null-homotopic and
+  $\varphi - (\alpha_1 - \gamma_1) g$ is null-homotopic via
+  $h = \gamma_1 \rho_{a_3} + \alpha_2 \rho_{a_4}$, so
+  $\dim_K \mathrm{Hom}_{\mathbf{K}}(U_4, U_3) = 1$.
+\end{itemize}
+Among the remaining $49$ non-adjacent pairs $i \ne j$, six have nonzero cochain
+maps that are all null-homotopic: for $(3, 1)$, $(4, 1)$, and $(4, 2)$
+($\mathrm{arr}\,a \to \mathrm{neg}\,v$), every valid path
+$v \rightsquigarrow t(a)$ ends with $a$, so $\varphi^{-1} = h \circ \rho_a$ and
+$\varphi^0 = 0$; symmetrically, for $(5, 3)$, $(6, 3)$, and $(6, 4)$
+($\mathrm{pos}\,u \to \mathrm{arr}\,a$), every valid path
+$s(a) \rightsquigarrow u$ begins with $a$, so $\varphi^{-1} = 0$ and
+$\varphi^0 = \rho_a \circ h$. For $(2, 3)$,
+$\varphi = (c\,\mathrm{id}_{P_A(3)}, 0)$ satisfies $c \rho_{a_2} = 0$, giving
+$c = 0$; for $(4, 5)$, $\varphi = (0, c\,\mathrm{id}_{P_A(4)})$ satisfies
+$c \rho_{a_5} = 0$, giving $c = 0$. The remaining $41$ pairs have no valid path
+in either degree (using $a_0 a_1 = 0$ for $j = 0$, $i \in \{2, 3, 4\}$, and
+$a_6 a_7 = 0$ for $i = 7$, $j \in \{3, 4, 5\}$). Finally, $U_7 = \mathrm{pos}\,7$
+has unique maximal rank $7$ (giving $L_7$) and $U_0 = \mathrm{neg}\,0$ has unique
+minimal rank $0$ (giving $R_7$).
+\end{proof}
+
+\begin{lemma}[Arms of lengths $1$ through $6$]\label{lem:short-arms}
+For every integer $1 \le m \le 6$, there exist a left arm $L_m$ of length $m$
+and a right arm $R_m$ of length $m$.
+\end{lemma}
+
+\begin{proof}
+For integers $0 \le \ell \le 2$ and $5 \le h \le 7$, let $\Gamma_{[\ell, h]}$ be
+the full subquiver of $\Gamma_{\mathrm{BZ}}$ on vertices
+$\{\ell, \ell + 1, \dots, h\}$ and arrows $\{a_\ell, a_{\ell+1}, \dots, a_h\}$,
+retaining $\rho_2 = a_2 a_3 a_5$, retaining $\rho_1 = a_0 a_1$ when $\ell = 0$,
+and retaining $\rho_3 = a_6 a_7$ when $h = 7$. Since $\mathrm{rk}(v) = v$, every
+valid path in $\Gamma_{\mathrm{BZ}}$ between vertices of $[\ell, h]$ uses only
+arrows in $\{a_\ell, \dots, a_h\}$, so
+$\Gamma_{[\ell, h]} \hookrightarrow \Gamma_{\mathrm{BZ}}$ satisfies
+Lemma~\ref{lem:subquiv}, and $U_\ell, \dots, U_h$ all live on
+$\Gamma_{[\ell, h]}$ (as $2, 3, 4, 5 \in [\ell, h]$) and generate its vertices as
+in Proposition~\ref{prop:bz-arm}. Hence
+$(\Gamma_{[\ell, h]}, U_\ell, \dots, U_h)$ is an arm core of length
+$m = h - \ell$.
+\begin{itemize}[leftmargin=2em]
+\item Taking $(\ell, h) = (2, 6)$, $(2, 7)$, and $(1, 7)$ with $v_+ = h$
+  (maximal rank) gives $L_4$, $L_5$, and $L_6$.
+\item Taking $(\ell, h) = (1, 5)$, $(0, 5)$, and $(0, 6)$ with $v_- = \ell$
+  (minimal rank) gives $R_4$, $R_5$, and $R_6$.
+\item Taking $(\ell, h) = (2, 5)$ (complexes $U_2 = \mathrm{neg}\,3$,
+  $U_3 = \mathrm{arr}\,a_2$, $U_4 = \mathrm{arr}\,a_5$, $U_5 = \mathrm{pos}\,4$)
+  gives $L_3$ with $v_+ = 4$ (no path runs $4 \rightsquigarrow 2$, while the
+  sole path $4 \rightsquigarrow 4$ is $\varepsilon_4$ and
+  $\varepsilon_4 a_5 = a_5$ is valid) and $R_3$ with $v_- = 3$ (the sole path
+  $3 \rightsquigarrow 3$ is $\varepsilon_3$ with $a_2 \varepsilon_3 = a_2$ valid,
+  while no path runs $5 \rightsquigarrow 3$).
+\item For $m = 1$, take $\Gamma_{\mathrm{lin}, 1} = (0 \xrightarrow{c_0} 1)$
+  with no relations: $(\mathrm{pos}\,0, \mathrm{pos}\,1)$ with $v_+ = 1$ gives
+  $L_1$, and $(\mathrm{neg}\,0, \mathrm{neg}\,1)$ with $v_- = 0$ gives $R_1$.
+\item For $m = 2$, take
+  $\Gamma_{\mathrm{lin}, 2} = (0 \xrightarrow{c_0} 1 \xrightarrow{c_1} 2)$ with
+  the single relation $c_0 c_1 = 0$:
+  $(\mathrm{pos}\,0, \mathrm{pos}\,1, \mathrm{pos}\,2)$ with $v_+ = 2$ gives
+  $L_2$, and $(\mathrm{neg}\,0, \mathrm{neg}\,1, \mathrm{neg}\,2)$ with $v_- = 0$
+  gives $R_2$ (with $\mathrm{Hom}_{\mathbf{K}}(U_2, U_0) = 0$ since
+  $c_0 c_1 = 0$). \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:seven} and~\ref{thm:all64} and Corollary~\ref{cor:mo}}\label{subsec:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:seven} and Corollary~\ref{cor:mo}]
+Let $K$ be any field, and apply Theorem~\ref{thm:glue} to the arms $L_7$ and
+$R_7$ of Proposition~\ref{prop:bz-arm}. The glued specification
+$\Gamma(L_7, R_7)$ has $8 + 8 + 2 = 18$ vertices, $8 + 8 + 3 = 19$ arrows, and
+$3 + 3 + 1 = 7$ pairwise arrow-disjoint monomial relations (five of length $2$
+and two of length $3$). By Lemma~\ref{lem:five-part}, the monomial $K$-algebra
+$A = A_K(\Gamma(L_7, R_7))$ has dimension
+\[
+  \dim_K A = 30 + 30 + 3 + 2 + 1 = 66
+\]
+(distributed by path length $0, 1, 2, 3, 4, 5$ as
+$18 + 19 + 13 + 10 + 4 + 2 = 66$, with maximal valid path length $5$ attained by
+$a_1 a_2 a_4 a_5 a_6$ in each arm, so $J(A)^5 \ne 0$ and $J(A)^6 = 0$), and has
+exact global dimension $2$ by Proposition~\ref{prop:mon-gldim}.
+
+The $18$-summand complex $P = P(L_7, R_7)$ is a two-term silting complex in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$: among the $18^2 = 324$ ordered pairs
+$(\widetilde U_i, \widetilde U_j)$ with $i \ne j$, exactly $14$ have both a
+nonzero cochain-map space and a nonzero homotopy space
+$\mathrm{Hom}_A(\widetilde U_i^0, \widetilde U_j^{-1})$---namely $(3, 1)$,
+$(4, 1)$, $(4, 2)$, $(4, 3)$, $(5, 3)$, $(6, 3)$, $(6, 4)$ and their $+10$ shifts
+in the right arm---of which $(4, 3)$ and $(14, 13)$ leave $1$-dimensional
+quotients and the remaining $12$ are null-homotopic. Its endomorphism algebra
+$B = \mathrm{End}_{\mathbf{K}(\mathrm{Mod}\text{-}A)}(P)$ is isomorphic as a
+$K$-algebra to $B_{7, 7}(K)$, so $B$ is finite-dimensional over $K$ with
+$\dim_K B = 2 \cdot 7 + 2 \cdot 7 + 7 = 35$, $J(B)^2 = 0$
+(Lemma~\ref{lem:rsq-jac}), and $\mathrm{gldim}(B) \le 7$
+(Proposition~\ref{prop:wtree-simples}(3)). Transporting the $4$-dimensional
+module $X_{7, 7}$ of Proposition~\ref{prop:wmod} along
+$B_{7, 7}(K) \xrightarrow{\sim} B$ gives a finitely generated indecomposable left
+$B$-module $X$ with $\mathrm{pdim}_B(X) = 7$ and $\mathrm{idim}_B(X) = 7$. For
+every integer $0 \le m \le 6$, neither $\mathrm{idim}_B(X) \le m$ nor
+$\mathrm{pdim}_B(X) \le m$ holds since $7 \not\le m$. This establishes
+Theorem~\ref{thm:seven}, and specializing to $m = 3$ yields
+Corollary~\ref{cor:mo}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:all64}]
+Let $K$ be a field and let $0 \le p \le 7$ and $0 \le q \le 7$. By
+Corollary~\ref{cor:wtree-all}, there exist integers
+$1 \le p' \le \max(2, p) \le 7$ and $1 \le q' \le \max(1, q) \le 7$ and a
+finite-dimensional indecomposable left $B_{p', q'}(K)$-module $X_0$ with
+$\mathrm{pdim}(X_0) = p$ and $\mathrm{idim}(X_0) = q$. Combining
+Proposition~\ref{prop:bz-arm} and Lemma~\ref{lem:short-arms} provides a left arm
+$L_{p'}$ of length $p'$ and a right arm $R_{q'}$ of length $q'$. Applying
+Theorem~\ref{thm:glue} to $(L_{p'}, R_{q'})$ yields a finite-dimensional monomial
+$K$-algebra $A = A_K(\Gamma(L_{p'}, R_{q'}))$ of exact global dimension $2$ and a
+two-term silting complex $P = P(L_{p'}, R_{q'})$ in
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$ whose endomorphism algebra $B$ satisfies
+$B \cong B_{p', q'}(K)$ as $K$-algebras, so
+$\dim_K B = 2p' + 2q' + 7 < \infty$, $J(B)^2 = 0$, and
+$\mathrm{gldim}(B) \le \max(p', q') \le 7$. Transporting $X_0$ along
+$B_{p', q'}(K) \xrightarrow{\sim} B$ produces a finitely generated indecomposable
+left $B$-module $X$ with $\mathrm{pdim}_B(X) = p$ and $\mathrm{idim}_B(X) = q$.
+\end{proof}
+
+\section{Formal verification in Lean 4}\label{sec:lean}
+
+All definitions, auxiliary constructions, and theorems in this paper are
+formalized in Lean~4 against Mathlib in \texttt{Mathoverflow467071.lean}
+($9{,}719$ lines, namespace \texttt{Mathoverflow467071}) without unproved
+assumptions or custom axioms: every exported theorem depends solely on the three
+standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and
+\texttt{Quot.sound}, and holds universe-polymorphically over an arbitrary field
+\texttt{K : Type u}. Projective and injective dimensions, simple and
+indecomposable modules, the Jacobson radical, cochain complexes, mapping cones,
+the triangulated homotopy category of left $A$-modules indexed by
+\texttt{ComplexShape.up} on $\Z$, and its endomorphism algebra
+\texttt{CategoryTheory.End} are used directly from Mathlib.
+Table~\ref{tab:lean} records the alignment between Section~\ref{sec:intro} and
+the public declarations in \texttt{Mathoverflow467071}.
+
+\begin{table}[ht]
+\centering
+\caption{Public Lean~4 declarations in namespace \texttt{Mathoverflow467071}.}\label{tab:lean}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Paper item & Declaration & Line \\
+\midrule
+$\mathrm{gldim}(R) \le n$ & \texttt{HasGlobalDimensionLE} & \texttt{\#L9545} \\
+$\mathbf{K}^b(\mathrm{proj}\text{-}A)$ & \texttt{IsBoundedFinProj} & \texttt{\#L9550} \\
+Homotopy quotient & \texttt{toHomotopy} & \texttt{\#L9556} \\
+Two-term silting & \texttt{IsTwoTermSilting} & \texttt{\#L9565} \\
+Theorem~\ref{thm:seven} & \texttt{exists\_sharp\_seven\_seven} & \texttt{\#L9583} \\
+Corollary~\ref{cor:mo} & \texttt{not\_injective\_or\_projective\_dimension\_le\_three} & \texttt{\#L9642} \\
+Theorem~\ref{thm:all64} & \texttt{exists\_exact\_homological\_dimensions} & \texttt{\#L9661} \\
+Theorem~\ref{thm:cl} & \texttt{global\_dimension\_le\_of\_indecomposable\_dichotomy} & \texttt{\#L9698} \\
+Theorem~\ref{thm:simple} & \texttt{radical\_square\_zero\_simple\_dichotomy} & \texttt{\#L9709} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{10}
+
+\bibitem{AIR14}
+T.~Adachi, O.~Iyama, and I.~Reiten, \emph{$\tau$-tilting theory}, Compos.\
+  Math.\ \textbf{150} (2014), no.~3, 415--452,
+  \href{https://doi.org/10.1112/S0010437X13007422}{doi:10.1112/S0010437X13007422}.
+
+\bibitem{AI12}
+T.~Aihara and O.~Iyama, \emph{Silting mutation in triangulated categories}, J.\
+  Lond.\ Math.\ Soc.\ (2) \textbf{85} (2012), no.~3, 633--668,
+  \href{https://doi.org/10.1112/jlms/jdr055}{doi:10.1112/jlms/jdr055}.
+
+\bibitem{Aus55}
+M.~Auslander, \emph{On the dimension of modules and algebras (III): global
+  dimension}, Nagoya Math.\ J.\ \textbf{9} (1955), 67--77,
+  \href{https://doi.org/10.1017/S0027763000023291}{doi:10.1017/S0027763000023291}.
+
+\bibitem{Bua19}
+A.~B.~Buan, \emph{From classical tilting to two-term silting}, Sci.\ China
+  Math.\ \textbf{62} (2019), no.~7, 1233--1240,
+  \href{https://doi.org/10.1007/s11425-018-9550-9}{doi:10.1007/s11425-018-9550-9}.
+
+\bibitem{BZ16}
+A.~B.~Buan and Y.~Zhou, \emph{Silted algebras}, Adv.\ Math.\ \textbf{303}
+  (2016), 859--887,
+  \href{https://doi.org/10.1016/j.aim.2016.07.004}{doi:10.1016/j.aim.2016.07.004}.
+
+\bibitem{BZ18}
+A.~B.~Buan and Y.~Zhou, \emph{Endomorphism algebras of 2-term silting
+  complexes}, Algebr.\ Represent.\ Theory \textbf{21} (2018), no.~1, 181--194,
+  \href{https://doi.org/10.1007/s10468-017-9709-9}{doi:10.1007/s10468-017-9709-9}.
+
+\bibitem{CL99}
+F.~U.~Coelho and M.~A.~Lanzilotta, \emph{Algebras with small homological
+  dimensions}, Manuscripta Math.\ \textbf{100} (1999), no.~1, 1--11,
+  \href{https://doi.org/10.1007/s002290050191}{doi:10.1007/s002290050191}.
+
+\bibitem{GHZ85}
+E.~L.~Green, D.~Happel, and D.~Zacharia, \emph{Projective resolutions over
+  Artin algebras with zero relations}, Illinois J.\ Math.\ \textbf{29} (1985),
+  no.~1, 180--190,
+  \href{https://doi.org/10.1215/ijm/1256045849}{doi:10.1215/ijm/1256045849}.
+
+\bibitem{HRS96}
+D.~Happel, I.~Reiten, and S.~O.~Smal{\o}, \emph{Tilting in abelian categories
+  and quasitilted algebras}, Mem.\ Amer.\ Math.\ Soc.\ \textbf{120} (1996),
+  no.~575, viii+88~pp.,
+  \href{https://doi.org/10.1090/memo/0575}{doi:10.1090/memo/0575}.
+
+\bibitem{Mar24}
+Mare, \emph{2-term silting objects in algebras of global dimension at most 2},
+  MathOverflow question~467071, March~14, 2024,
+  \url{https://mathoverflow.net/questions/467071}.
+
+\end{thebibliography}
+
+\end{document}

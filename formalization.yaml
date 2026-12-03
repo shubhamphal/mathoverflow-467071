@@ -1,0 +1,138 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Projective and Injective Dimensions of Indecomposable Modules over Endomorphism Algebras of Two-Term Silting Complexes (MathOverflow 467071)"
+  description: >-
+    Self-contained Lean 4 negative resolution of MathOverflow question 467071
+    (posed by Mare on March 14, 2024) and realization of all 64 homological
+    dimension pairs in {0, 1, ..., 7}^2 over an arbitrary field K, together
+    with the companion AMS LaTeX paper in paper/mathoverflow_467071.tex.
+    Gluing two copies of the 8-vertex monomial algebra of Buan and Zhou (2018)
+    across a 2-vertex, 3-arrow monomial W-bridge yields a 66-dimensional
+    monomial K-algebra A of exact global dimension 2, an 18-summand two-term
+    silting complex P in K^b(proj A) whose endomorphism algebra B = End(P) is
+    35-dimensional, radical-square-zero, and of global dimension 7, and a
+    4-dimensional indecomposable left B-module X with pd_B(X) = 7 and
+    id_B(X) = 7, violating id_B(X) <= m or pd_B(X) <= m for every m <= 6.
+    Varying the left and right arms via convex full subquivers and short linear
+    quivers realizes every pair (p, q) in {0, ..., 7}^2. Also establishes over
+    every field K the generalized Coelho-Lanzilotta global-dimension bound
+    gldim(B) <= 2m + 1 under the indecomposable threshold-m dichotomy and the
+    simple-module dichotomy for finite-dimensional radical-square-zero algebras
+    with gldim(B) <= 2m + 1.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.RT", "math.RA", "math.CT"]
+  msc2020: ["16E10", "16G20", "18G80"]
+
+sources:
+  - title: "Projective and Injective Dimensions of Indecomposable Modules over Endomorphism Algebras of Two-Term Silting Complexes"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_467071.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow question 467071 over every field K via W-bridge gluing of disjoint-monomial algebras and two-term silting complexes, realization of all 64 pairs (pd_B(X), id_B(X)) in {0, ..., 7}^2, generalized Coelho-Lanzilotta bound gldim(B) <= 2m + 1, and simple-module dichotomy for radical-square-zero algebras; formalized in Mathoverflow467071.lean with AMS paper paper/mathoverflow_467071.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "2-term silting objects in algebras of global dimension at most 2"
+    authors:
+      - "Mare"
+    type: "website"
+    location: "https://mathoverflow.net/questions/467071"
+    relationship: "background"
+    note: "Source MathOverflow question 467071 (asked March 14, 2024), asking whether every indecomposable module X over the endomorphism ring B of a two-term silting complex P over a finite-dimensional algebra A of global dimension at most 2 satisfies id_B(X) <= 3 or pd_B(X) <= 3."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete universe-polymorphic proof over every field K : Type u of all five
+    exported theorems in namespace Mathoverflow467071: (1)
+    exists_sharp_seven_seven constructing the 66-dimensional K-algebra A of
+    exact global dimension 2, two-term silting complex P with 35-dimensional
+    radical-square-zero endomorphism algebra B = End(P) of global dimension at
+    most 7, and finitely generated indecomposable B-module X with pd_B(X) = 7
+    and id_B(X) = 7 (refuting id_B(X) <= m or pd_B(X) <= m for all m <= 6);
+    (2) not_injective_or_projective_dimension_le_three answering MathOverflow
+    question 467071 negatively over every field K; (3)
+    exists_exact_homological_dimensions realizing all 64 pairs (p, q) with
+    p <= 7 and q <= 7; (4) global_dimension_le_of_indecomposable_dichotomy
+    proving gldim(B) <= 2m + 1 under the indecomposable threshold-m dichotomy;
+    and (5) radical_square_zero_simple_dichotomy proving id_B(S) <= m or
+    pd_B(S) <= m for every simple B-module S when J(B)^2 = 0 and
+    gldim(B) <= 2m + 1.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing proof construction, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper preparation."
+      cost:
+        wall_time: "approximately 90 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 467071 (Mare, March 2024); formalized directly over Mathlib homological algebra and triangulated homotopy categories without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents constructed the W-bridge silting counterexample, the {0, ..., 7}^2 realization family, and the companion dichotomy theorems, wrote Mathoverflow467071.lean, and prepared paper/mathoverflow_467071.tex."
+
+fidelity:
+  divergences: >-
+    None. HasGlobalDimensionLE R n states that every R-module in ModuleCat.{u} R
+    has projective dimension at most n; IsTwoTermSilting A P states that P is a
+    cochain complex of finitely generated projective A-modules concentrated in
+    degrees -1 and 0 with Hom(P, P[i]) = 0 for all i > 0 and thick generation
+    of K^b(proj A) inside the triangulated homotopy category
+    HomotopyCategory (ModuleCat.{u} A) (ComplexShape.up Z); B is its
+    endomorphism ring CategoryTheory.End (toHomotopy A P); and X is a finitely
+    generated indecomposable B-module (Module.Finite B X and
+    CategoryTheory.Indecomposable X). Both A and B are split basic
+    finite-dimensional K-algebras over an arbitrary field K, and (7, 7) is
+    symmetric under K-linear duality between left and right B-modules.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel with strict Mathlib standard linting and comparator across all five exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, standard axioms propext, Classical.choice, and Quot.sound), fidelity audit against MathOverflow question 467071, independent exact computation of valid-path bases, cochain-map and homotopy spaces, and simple and string module dimensions across all 49 glued arm pairs (L_p, R_q) for 1 <= p, q <= 7, and declaration-level alignment check against paper/mathoverflow_467071.tex."
+
+alignment:
+  namespace: "Mathoverflow467071"
+  statements:
+    - source: "Theorem 1.1 (paper/mathoverflow_467071.tex); sharp (7, 7) counterexample over every field K"
+      lean: "Mathoverflow467071.exists_sharp_seven_seven"
+      module: "Mathoverflow467071"
+      status: "proved"
+      note: "Constructs a 66-dimensional K-algebra A of exact global dimension 2, a two-term silting complex P with 35-dimensional radical-square-zero endomorphism algebra B = End(P) of global dimension at most 7, and a finitely generated indecomposable B-module X with pd_B(X) = 7 and id_B(X) = 7."
+    - source: "Corollary 1.2 (paper/mathoverflow_467071.tex); negative resolution of MathOverflow question 467071 over every field K"
+      lean: "Mathoverflow467071.not_injective_or_projective_dimension_le_three"
+      module: "Mathoverflow467071"
+      status: "proved"
+      note: "Refutes that every finitely generated indecomposable module X over B = End(P) for a two-term silting complex P over a finite-dimensional K-algebra A with gldim(A) <= 2 satisfies id_B(X) <= 3 or pd_B(X) <= 3."
+    - source: "Theorem 1.3 (paper/mathoverflow_467071.tex); realization of all 64 homological dimension pairs (p, q) in {0, ..., 7}^2"
+      lean: "Mathoverflow467071.exists_exact_homological_dimensions"
+      module: "Mathoverflow467071"
+      status: "proved"
+      note: "For every field K and every pair p <= 7, q <= 7, exhibits a finite-dimensional K-algebra A of exact global dimension 2, a two-term silting complex P with finite-dimensional radical-square-zero B = End(P) of global dimension at most 7, and a finitely generated indecomposable B-module X with pd_B(X) = p and id_B(X) = q."
+    - source: "Theorem 1.4 (paper/mathoverflow_467071.tex); generalized Coelho-Lanzilotta global-dimension upper bound"
+      lean: "Mathoverflow467071.global_dimension_le_of_indecomposable_dichotomy"
+      module: "Mathoverflow467071"
+      status: "proved"
+      note: "Proves that if every finitely generated indecomposable module over a finite-dimensional K-algebra B has injective or projective dimension at most m, then gldim(B) <= 2m + 1."
+    - source: "Theorem 1.5 (paper/mathoverflow_467071.tex); simple-module dichotomy for finite-dimensional radical-square-zero algebras"
+      lean: "Mathoverflow467071.radical_square_zero_simple_dichotomy"
+      module: "Mathoverflow467071"
+      status: "proved"
+      note: "Proves that over a finite-dimensional K-algebra B with J(B)^2 = 0 and gldim(B) <= 2m + 1, every simple B-module S has injective or projective dimension at most m."

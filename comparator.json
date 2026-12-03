@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow467071.exists_sharp_seven_seven",
+    "Mathoverflow467071.not_injective_or_projective_dimension_le_three",
+    "Mathoverflow467071.exists_exact_homological_dimensions",
+    "Mathoverflow467071.global_dimension_le_of_indecomposable_dichotomy",
+    "Mathoverflow467071.radical_square_zero_simple_dichotomy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
